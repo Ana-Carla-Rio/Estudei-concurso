@@ -12,7 +12,6 @@
   let dados = {};
   let timerInicializado = false;
 
-  // Mantém os filtros mesmo quando o módulo recria o HTML.
   const filtrosQuestoesAtivos = {
     concurso: "",
     disciplina: ""
@@ -40,22 +39,19 @@
     return String(texto ?? "").trim();
   }
 
-  // Identifica o concurso pelo nome e pelo cargo.
   function obterRotuloConcurso(concurso) {
-    const nome =
-      concurso.nome ||
-      concurso.orgao ||
-      concurso.id;
-
+    const nome = concurso.nome || concurso.orgao || concurso.id;
     const cargo = concurso.cargo || "";
 
-    return cargo
-      ? `${nome} — ${cargo}`
-      : nome;
+    return cargo ? `${nome} — ${cargo}` : nome;
+  }
+
+  function normalizarArray(valor) {
+    return Array.isArray(valor) ? valor : [];
   }
 
   /* =========================================================
-     INICIALIZAÇÃO E ARMAZENAMENTO
+     ARMAZENAMENTO
   ========================================================= */
 
   function carregarDados() {
@@ -68,30 +64,15 @@
         );
       }
     } catch (erro) {
-      console.error("Erro ao carregar os dados:", erro);
+      console.error("Erro ao carregar dados:", erro);
       dados = {};
     }
 
-    dados.concursos = Array.isArray(dados.concursos)
-      ? dados.concursos
-      : [];
-
-    dados.questoes = Array.isArray(dados.questoes)
-      ? dados.questoes
-      : [];
-
-    dados.atividades = Array.isArray(dados.atividades)
-      ? dados.atividades
-      : [];
-
-    dados.flashcards = Array.isArray(dados.flashcards)
-      ? dados.flashcards
-      : [];
-
-    dados.simulados = Array.isArray(dados.simulados)
-      ? dados.simulados
-      : [];
-
+    dados.concursos = normalizarArray(dados.concursos);
+    dados.questoes = normalizarArray(dados.questoes);
+    dados.atividades = normalizarArray(dados.atividades);
+    dados.flashcards = normalizarArray(dados.flashcards);
+    dados.simulados = normalizarArray(dados.simulados);
     dados.respostas =
       dados.respostas && typeof dados.respostas === "object"
         ? dados.respostas
@@ -111,41 +92,46 @@
     salvarDados();
   }
 
-  function carregarConcursosIniciais() {
-    const concursosIniciais = Array.isArray(
-      window.ConcursosIniciais
-    )
-      ? window.ConcursosIniciais
-      : Array.isArray(window.CONCURSOS_ALVO)
-        ? window.CONCURSOS_ALVO
-        : [];
+  function salvarDados() {
+    try {
+      if (window.StorageService?.salvar) {
+        return Boolean(StorageService.salvar(dados));
+      }
 
-    concursosIniciais.forEach(concursoInicial => {
-      const existe = dados.concursos.some(concurso =>
-        String(concurso.id) === String(concursoInicial.id)
+      localStorage.setItem(
+        CHAVE_DADOS,
+        JSON.stringify(dados)
       );
 
-      if (!existe) {
-        dados.concursos.push({ ...concursoInicial });
-      }
+      return true;
+    } catch (erro) {
+      console.error("Erro ao salvar dados:", erro);
+      alert("Não foi possível salvar os dados neste dispositivo.");
+      return false;
+    }
+  }
+
+  function carregarConcursosIniciais() {
+    const iniciais = Array.isArray(window.ConcursosIniciais)
+      ? window.ConcursosIniciais
+      : normalizarArray(window.CONCURSOS_ALVO);
+
+    iniciais.forEach(item => {
+      const existe = dados.concursos.some(
+        concurso => String(concurso.id) === String(item.id)
+      );
+
+      if (!existe) dados.concursos.push({ ...item });
     });
   }
 
   function carregarFlashcardsIniciais() {
-    const flashcardsIniciais = Array.isArray(
-      window.FLASHCARDS_INICIAIS
-    )
-      ? window.FLASHCARDS_INICIAIS
-      : [];
-
-    flashcardsIniciais.forEach(flashcardInicial => {
-      const existe = dados.flashcards.some(flashcard =>
-        String(flashcard.id) === String(flashcardInicial.id)
+    normalizarArray(window.FLASHCARDS_INICIAIS).forEach(item => {
+      const existe = dados.flashcards.some(
+        card => String(card.id) === String(item.id)
       );
 
-      if (!existe) {
-        dados.flashcards.push({ ...flashcardInicial });
-      }
+      if (!existe) dados.flashcards.push({ ...item });
     });
   }
 
@@ -156,15 +142,11 @@
 
     const correta = questao?.correta;
 
-    if (typeof correta === "number") {
-      return correta;
-    }
+    if (typeof correta === "number") return correta;
 
     const valor = String(correta ?? "").trim();
 
-    if (/^[0-9]+$/.test(valor)) {
-      return Number(valor);
-    }
+    if (/^[0-9]+$/.test(valor)) return Number(valor);
 
     return ["A", "B", "C", "D", "E"].indexOf(
       valor.toUpperCase()
@@ -172,33 +154,25 @@
   }
 
   function carregarBancoQuestoes() {
-    const banco = Array.isArray(window.BANCO_QUESTOES)
-      ? window.BANCO_QUESTOES
-      : [];
+    const banco = normalizarArray(window.BANCO_QUESTOES);
 
-    banco.forEach(questaoOriginal => {
-      const existe = dados.questoes.some(questao =>
-        String(questao.id) === String(questaoOriginal.id)
+    banco.forEach(original => {
+      const existe = dados.questoes.some(
+        questao => String(questao.id) === String(original.id)
       );
 
       if (existe) return;
 
-      const alternativas = Array.isArray(
-        questaoOriginal.alternativas
-      )
-        ? questaoOriginal.alternativas
-        : Array.isArray(questaoOriginal.opcoes)
-          ? questaoOriginal.opcoes
-          : [];
+      const alternativas = Array.isArray(original.alternativas)
+        ? original.alternativas
+        : normalizarArray(original.opcoes);
 
-      const questaoPreparada = {
-        ...questaoOriginal,
+      const preparada = {
+        ...original,
         alternativas
       };
 
-      const indiceCorreto = obterIndiceCorreto(
-        questaoPreparada
-      );
+      const indiceCorreto = obterIndiceCorreto(preparada);
 
       if (
         !Number.isInteger(indiceCorreto) ||
@@ -207,46 +181,18 @@
       ) {
         console.error(
           "Questão ignorada por gabarito inválido:",
-          questaoOriginal.id
+          original.id
         );
         return;
       }
 
       dados.questoes.push({
-        ...questaoPreparada,
+        ...preparada,
         correta: indiceCorreto,
         respondida: false,
         respostaSelecionada: null
       });
     });
-
-    console.log(
-      `Banco de questões carregado: ${banco.length} questões disponíveis.`
-    );
-  }
-
-  function salvarDados() {
-    try {
-      if (window.StorageService?.salvar) {
-        const sucesso = StorageService.salvar(dados);
-
-        if (!sucesso) {
-          console.error("Não foi possível salvar os dados.");
-        }
-
-        return Boolean(sucesso);
-      }
-
-      localStorage.setItem(
-        CHAVE_DADOS,
-        JSON.stringify(dados)
-      );
-
-      return true;
-    } catch (erro) {
-      console.error("Erro ao salvar os dados:", erro);
-      return false;
-    }
   }
 
   /* =========================================================
@@ -262,8 +208,7 @@
 
     const menuToggle = elemento("menuToggle");
     const sidebar =
-      elemento("sidebar") ||
-      elemento("gmailSidebar");
+      elemento("sidebar") || elemento("gmailSidebar");
 
     menuToggle?.addEventListener("click", () => {
       sidebar?.classList.toggle("open");
@@ -316,62 +261,35 @@
     }
 
     const sidebar =
-      elemento("sidebar") ||
-      elemento("gmailSidebar");
+      elemento("sidebar") || elemento("gmailSidebar");
 
     sidebar?.classList.remove("open");
-
-    elemento("menuToggle")?.setAttribute(
-      "aria-expanded",
-      "false"
-    );
+    elemento("menuToggle")?.setAttribute("aria-expanded", "false");
 
     atualizarSecao(id);
   }
 
   function atualizarSecao(id) {
-    switch (id) {
-      case "dashboard":
-        atualizarDashboard();
-        break;
+    const acoes = {
+      dashboard: atualizarDashboard,
+      concursos: renderizarConcursos,
+      questoes: renderizarQuestoes,
+      simulados: renderizarSimulados,
+      cronograma: renderizarCronograma,
+      flashcards: renderizarFlashcards,
+      progresso: atualizarProgresso,
+      pomodoro: configurarPomodoro
+    };
 
-      case "concursos":
-        renderizarConcursos();
-        break;
-
-      case "questoes":
-        renderizarQuestoes();
-        break;
-
-      case "simulados":
-        renderizarSimulados();
-        break;
-
-      case "cronograma":
-        renderizarCronograma();
-        break;
-
-      case "flashcards":
-        renderizarFlashcards();
-        break;
-
-      case "progresso":
-        atualizarProgresso();
-        break;
-
-      case "pomodoro":
-        configurarPomodoro();
-        break;
-    }
+    acoes[id]?.();
   }
 
   /* =========================================================
-     DATA ATUAL
+     DATA E RENDERIZAÇÃO
   ========================================================= */
 
   function configurarData() {
     const campo = elemento("currentDate");
-
     if (!campo) return;
 
     campo.textContent = new Intl.DateTimeFormat("pt-BR", {
@@ -381,10 +299,6 @@
       year: "numeric"
     }).format(new Date());
   }
-
-  /* =========================================================
-     ATUALIZAÇÃO GERAL
-  ========================================================= */
 
   function atualizarAplicacao() {
     atualizarDashboard();
@@ -397,15 +311,11 @@
   }
 
   function atualizarDashboard() {
-    if (moduloDisponivel("ModuloDashboard")) {
-      ModuloDashboard.atualizar?.(dados);
-    }
+    window.ModuloDashboard?.atualizar?.(dados);
   }
 
   function renderizarConcursos(lista = dados.concursos) {
-    if (moduloDisponivel("ModuloConcursos")) {
-      ModuloConcursos.renderizar?.(lista);
-    }
+    window.ModuloConcursos?.renderizar?.(lista);
   }
 
   function renderizarQuestoes() {
@@ -420,27 +330,19 @@
   }
 
   function renderizarSimulados() {
-    if (moduloDisponivel("ModuloSimulados")) {
-      ModuloSimulados.renderizar?.(dados.simulados);
-    }
+    window.ModuloSimulados?.renderizar?.(dados.simulados);
   }
 
   function renderizarCronograma() {
-    if (moduloDisponivel("ModuloCronograma")) {
-      ModuloCronograma.renderizar?.(dados.atividades);
-    }
+    window.ModuloCronograma?.renderizar?.(dados.atividades);
   }
 
   function renderizarFlashcards() {
-    if (moduloDisponivel("ModuloFlashcards")) {
-      ModuloFlashcards.renderizar?.(dados.flashcards);
-    }
+    window.ModuloFlashcards?.renderizar?.(dados.flashcards);
   }
 
   function atualizarProgresso() {
-    if (moduloDisponivel("ModuloProgresso")) {
-      ModuloProgresso.atualizar?.(dados);
-    }
+    window.ModuloProgresso?.atualizar?.(dados);
   }
 
   /* =========================================================
@@ -478,19 +380,15 @@
         if (!botao) return;
 
         const id =
-          botao.dataset.removerConcurso ||
-          botao.dataset.id;
+          botao.dataset.removerConcurso || botao.dataset.id;
 
-        if (id !== undefined) {
-          removerConcurso(id);
-        }
+        if (id !== undefined) removerConcurso(id);
       }
     );
   }
 
   function adicionarConcurso() {
     const nome = prompt("Nome do concurso:");
-
     if (!nome?.trim()) return;
 
     const orgao = prompt("Órgão responsável:") || "";
@@ -498,20 +396,16 @@
     const banca = prompt("Banca organizadora:") || "";
     const data = prompt("Data da prova (opcional):") || "";
 
-    const prioridadeInformada = prompt(
+    const informada = prompt(
       "Prioridade: Alta, Média ou Baixa",
       "Média"
     );
 
-    const prioridades = ["Alta", "Média", "Baixa"];
-
-    const prioridade = prioridades.includes(
-      prioridadeInformada
-    )
-      ? prioridadeInformada
+    const prioridade = ["Alta", "Média", "Baixa"].includes(informada)
+      ? informada
       : "Média";
 
-    const novoConcurso = {
+    const novo = {
       id: gerarId("concurso"),
       nome: nome.trim(),
       orgao: escaparTexto(orgao),
@@ -523,15 +417,10 @@
       status: "Em preparação"
     };
 
-    if (moduloDisponivel("ModuloConcursos")) {
-      const adicionado = ModuloConcursos.adicionar?.(
-        dados,
-        novoConcurso
-      );
-
-      if (adicionado === false) return;
+    if (window.ModuloConcursos?.adicionar) {
+      ModuloConcursos.adicionar(dados, novo);
     } else {
-      dados.concursos.push(novoConcurso);
+      dados.concursos.push(novo);
     }
 
     salvarDados();
@@ -539,15 +428,13 @@
   }
 
   function removerConcurso(id) {
-    if (!confirm("Deseja realmente remover este concurso?")) {
-      return;
-    }
+    if (!confirm("Deseja realmente remover este concurso?")) return;
 
-    if (moduloDisponivel("ModuloConcursos")) {
-      ModuloConcursos.remover?.(dados, id);
+    if (window.ModuloConcursos?.remover) {
+      ModuloConcursos.remover(dados, id);
     } else {
       dados.concursos = dados.concursos.filter(
-        concurso => String(concurso.id) !== String(id)
+        item => String(item.id) !== String(id)
       );
     }
 
@@ -560,25 +447,18 @@
       elemento("buscaConcurso")?.value || ""
     ).toLowerCase();
 
-    const prioridade =
-      elemento("filtroPrioridade")?.value || "";
+    const prioridade = elemento("filtroPrioridade")?.value || "";
 
     const filtrados = dados.concursos.filter(concurso => {
-      const correspondeBusca = [
+      const texto = [
         concurso.nome,
         concurso.orgao,
         concurso.cargo,
         concurso.banca
-      ]
-        .join(" ")
-        .toLowerCase()
-        .includes(busca);
+      ].join(" ").toLowerCase();
 
-      const correspondePrioridade =
-        !prioridade ||
-        concurso.prioridade === prioridade;
-
-      return correspondeBusca && correspondePrioridade;
+      return texto.includes(busca) &&
+        (!prioridade || concurso.prioridade === prioridade);
     });
 
     renderizarConcursos(filtrados);
@@ -592,21 +472,13 @@
     elemento("questoesContainer")?.addEventListener(
       "change",
       evento => {
-        if (
-          evento.target.id === "filtroConcursoQuestoes"
-        ) {
-          filtrosQuestoesAtivos.concurso =
-            evento.target.value;
-
+        if (evento.target.id === "filtroConcursoQuestoes") {
+          filtrosQuestoesAtivos.concurso = evento.target.value;
           renderizarQuestoes();
         }
 
-        if (
-          evento.target.id === "filtroDisciplina"
-        ) {
-          filtrosQuestoesAtivos.disciplina =
-            evento.target.value;
-
+        if (evento.target.id === "filtroDisciplina") {
+          filtrosQuestoesAtivos.disciplina = evento.target.value;
           renderizarQuestoes();
         }
       }
@@ -619,13 +491,8 @@
   }
 
   function atualizarFiltrosQuestoes() {
-    const filtroConcurso = elemento(
-      "filtroConcursoQuestoes"
-    );
-
-    const filtroDisciplina = elemento(
-      "filtroDisciplina"
-    );
+    const filtroConcurso = elemento("filtroConcursoQuestoes");
+    const filtroDisciplina = elemento("filtroDisciplina");
 
     if (!filtroConcurso || !filtroDisciplina) return;
 
@@ -634,27 +501,21 @@
 
     dados.concursos.forEach(concurso => {
       const option = document.createElement("option");
-
       option.value = concurso.id;
       option.textContent = obterRotuloConcurso(concurso);
-
       filtroConcurso.appendChild(option);
     });
 
     filtroConcurso.value = filtrosQuestoesAtivos.concurso;
 
-    if (
-      filtroConcurso.value !== filtrosQuestoesAtivos.concurso
-    ) {
+    if (filtroConcurso.value !== filtrosQuestoesAtivos.concurso) {
       filtrosQuestoesAtivos.concurso = "";
       filtroConcurso.value = "";
     }
 
     const disciplinas = [
       ...new Set(
-        dados.questoes
-          .map(questao => questao.disciplina)
-          .filter(Boolean)
+        dados.questoes.map(q => q.disciplina).filter(Boolean)
       )
     ].sort((a, b) => a.localeCompare(b, "pt-BR"));
 
@@ -663,19 +524,14 @@
 
     disciplinas.forEach(disciplina => {
       const option = document.createElement("option");
-
       option.value = disciplina;
       option.textContent = disciplina;
-
       filtroDisciplina.appendChild(option);
     });
 
-    filtroDisciplina.value =
-      filtrosQuestoesAtivos.disciplina;
+    filtroDisciplina.value = filtrosQuestoesAtivos.disciplina;
 
-    if (
-      filtroDisciplina.value !== filtrosQuestoesAtivos.disciplina
-    ) {
+    if (filtroDisciplina.value !== filtrosQuestoesAtivos.disciplina) {
       filtrosQuestoesAtivos.disciplina = "";
       filtroDisciplina.value = "";
     }
@@ -693,16 +549,10 @@
       botao.dataset.questaoId ||
       botao.dataset.id;
 
-    const alternativaInformada =
-      botao.dataset.alternativa ??
-      botao.dataset.resposta;
+    const informada =
+      botao.dataset.alternativa ?? botao.dataset.resposta;
 
-    if (
-      id === undefined ||
-      alternativaInformada === undefined
-    ) {
-      return;
-    }
+    if (id === undefined || informada === undefined) return;
 
     const questao = dados.questoes.find(
       item => String(item.id) === String(id)
@@ -710,19 +560,17 @@
 
     if (!questao || questao.respondida) return;
 
-    const alternativa = Number(alternativaInformada);
+    const alternativa = Number(informada);
 
     if (
       !Number.isInteger(alternativa) ||
       alternativa < 0 ||
       alternativa >= questao.alternativas.length
-    ) {
-      return;
-    }
+    ) return;
 
-    if (!moduloDisponivel("ModuloQuestoes")) return;
+    if (!window.ModuloQuestoes?.responder) return;
 
-    const resultado = ModuloQuestoes.responder?.(
+    const resultado = ModuloQuestoes.responder(
       questao,
       alternativa
     );
@@ -755,52 +603,41 @@
   ========================================================= */
 
   function configurarSimulados() {
-    // Delegação: o botão é criado pelo módulo durante a renderização.
     elemento("simuladosContainer")?.addEventListener(
       "click",
       evento => {
-        const botao = evento.target.closest("#novoSimulado");
-
-        if (!botao) return;
-
-        adicionarSimulado();
+        if (evento.target.closest("#novoSimulado")) {
+          adicionarSimulado();
+        }
       }
     );
   }
 
   function adicionarSimulado() {
     const nome = prompt("Nome do simulado:");
-
     if (!nome?.trim()) return;
 
-    const quantidadeInformada = prompt(
-      "Quantidade de questões:",
-      "20"
-    );
+    const informada = prompt("Quantidade de questões:", "20");
+    if (informada === null) return;
 
-    if (quantidadeInformada === null) return;
+    const quantidade = Number(informada);
 
-    const quantidade = Number(quantidadeInformada);
-
-    if (
-      !Number.isInteger(quantidade) ||
-      quantidade < 1
-    ) {
+    if (!Number.isInteger(quantidade) || quantidade < 1) {
       alert("Informe uma quantidade válida de questões.");
       return;
     }
 
-    const novoSimulado = {
+    const novo = {
       id: gerarId("simulado"),
       nome: nome.trim(),
       quantidade,
       dataCriacao: new Date().toISOString()
     };
 
-    if (moduloDisponivel("ModuloSimulados")) {
-      ModuloSimulados.adicionar?.(dados, novoSimulado);
+    if (window.ModuloSimulados?.adicionar) {
+      ModuloSimulados.adicionar(dados, novo);
     } else {
-      dados.simulados.push(novoSimulado);
+      dados.simulados.push(novo);
     }
 
     salvarDados();
@@ -813,16 +650,10 @@
 
   function configurarCronograma() {
     const container = elemento("cronogramaContainer");
-
     if (!container) return;
 
-    // Delegação de eventos: o botão é criado dinamicamente
-    // pelo módulo e, por isso, não pode receber listener
-    // diretamente durante a inicialização.
     container.addEventListener("click", evento => {
-      const adicionar = evento.target.closest("#addAtividade");
-
-      if (adicionar) {
+      if (evento.target.closest("#addAtividade")) {
         adicionarAtividade();
         return;
       }
@@ -831,21 +662,293 @@
         "[data-concluir-atividade], [data-action='concluir-atividade']"
       );
 
-      const remover = evento.target.closest(
-        "[data-remover-atividade], [data-action='remover-atividade']"
-      );
-
       if (concluir) {
         const id =
           concluir.dataset.concluirAtividade ||
           concluir.dataset.id;
 
-        if (moduloDisponivel("ModuloCronograma")) {
-          ModuloCronograma.concluir?.(dados, id);
-        } else {
-          const atividade = dados.atividades.find(
-            item => String(item.id) === String(id)
-          );
+        const atividade = dados.atividades.find(
+          item => String(item.id) === String(id)
+        );
 
-          if (atividade) {
-            atividade.co
+        if (!atividade) return;
+
+        if (window.ModuloCronograma?.concluir) {
+          ModuloCronograma.concluir(dados, id);
+        } else {
+          atividade.concluida = !atividade.concluida;
+        }
+
+        salvarDados();
+        atualizarAplicacao();
+        return;
+      }
+
+      const remover = evento.target.closest(
+        "[data-remover-atividade], [data-action='remover-atividade']"
+      );
+
+      if (remover) {
+        const id =
+          remover.dataset.removerAtividade ||
+          remover.dataset.id;
+
+        if (!confirm("Deseja remover esta atividade?")) return;
+
+        if (window.ModuloCronograma?.remover) {
+          ModuloCronograma.remover(dados, id);
+        } else {
+          dados.atividades = dados.atividades.filter(
+            item => String(item.id) !== String(id)
+          );
+        }
+
+        salvarDados();
+        atualizarAplicacao();
+      }
+    });
+  }
+
+  function adicionarAtividade() {
+    const titulo = prompt("O que você vai estudar?");
+    if (!titulo?.trim()) return;
+
+    const disciplina = prompt("Disciplina:") || "";
+    const data = prompt("Data (AAAA-MM-DD):", new Date()
+      .toISOString().slice(0, 10));
+
+    if (!data) return;
+
+    const atividade = {
+      id: gerarId("atividade"),
+      titulo: titulo.trim(),
+      disciplina: disciplina.trim(),
+      data,
+      concluida: false,
+      criadaEm: new Date().toISOString()
+    };
+
+    if (window.ModuloCronograma?.adicionar) {
+      ModuloCronograma.adicionar(dados, atividade);
+    } else {
+      dados.atividades.push(atividade);
+    }
+
+    salvarDados();
+    atualizarAplicacao();
+  }
+
+  /* =========================================================
+     FLASHCARDS
+  ========================================================= */
+
+  function configurarFlashcards() {
+    const container = elemento("flashcardsContainer");
+    if (!container) return;
+
+    container.addEventListener("click", evento => {
+      if (evento.target.closest("#addFlashcard")) {
+        adicionarFlashcard();
+        return;
+      }
+
+      if (evento.target.closest("#virarFlashcard")) {
+        window.ModuloFlashcards?.virar?.();
+        return;
+      }
+
+      if (evento.target.closest("#flashcardAnterior")) {
+        window.ModuloFlashcards?.navegar?.(-1);
+        return;
+      }
+
+      if (evento.target.closest("#flashcardProximo")) {
+        window.ModuloFlashcards?.navegar?.(1);
+      }
+    });
+  }
+
+  function adicionarFlashcard() {
+    const pergunta = prompt("Digite a pergunta:");
+    if (!pergunta?.trim()) return;
+
+    const resposta = prompt("Digite a resposta:");
+    if (!resposta?.trim()) return;
+
+    const disciplina = prompt("Disciplina (opcional):") || "";
+
+    const novo = {
+      id: gerarId("flashcard"),
+      disciplina: disciplina.trim() || "Revisão geral",
+      pergunta: pergunta.trim(),
+      resposta: resposta.trim()
+    };
+
+    if (window.ModuloFlashcards?.adicionar) {
+      ModuloFlashcards.adicionar(dados, novo);
+    } else {
+      dados.flashcards.push(novo);
+    }
+
+    salvarDados();
+    renderizarFlashcards();
+  }
+
+  /* =========================================================
+     POMODORO
+  ========================================================= */
+
+  function configurarPomodoro() {
+    if (timerInicializado) return;
+
+    if (window.ModuloPomodoro?.iniciarModulo) {
+      ModuloPomodoro.iniciarModulo();
+      timerInicializado = true;
+    }
+
+    document.addEventListener("pomodoro:concluido", evento => {
+      const segundos = Number(evento.detail?.segundos) || 0;
+      const modo = evento.detail?.modo;
+
+      // Apenas ciclos de estudo entram no total estudado.
+      if (modo !== "estudo" || segundos <= 0) return;
+
+      dados.historico.segundosEstudados =
+        (Number(dados.historico.segundosEstudados) || 0) +
+        segundos;
+
+      salvarDados();
+      atualizarDashboard();
+      atualizarProgresso();
+    });
+  }
+
+  /* =========================================================
+     IMPORTAÇÃO E EXPORTAÇÃO
+  ========================================================= */
+
+  function configurarImportacaoExportacao() {
+    elemento("btn-export-data")?.addEventListener(
+      "click",
+      exportarDados
+    );
+
+    elemento("input-import-data")?.addEventListener(
+      "change",
+      importarDados
+    );
+  }
+
+  function exportarDados() {
+    const conteudo = JSON.stringify(dados, null, 2);
+    const arquivo = new Blob(
+      [conteudo],
+      { type: "application/json" }
+    );
+
+    const url = URL.createObjectURL(arquivo);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = `estudei-concurso-backup-${new Date()
+      .toISOString().slice(0, 10)}.json`;
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    URL.revokeObjectURL(url);
+  }
+
+  function importarDados(evento) {
+    const arquivo = evento.target.files?.[0];
+    if (!arquivo) return;
+
+    const leitor = new FileReader();
+
+    leitor.onload = () => {
+      try {
+        const importado = JSON.parse(leitor.result);
+
+        if (
+          !importado ||
+          typeof importado !== "object" ||
+          Array.isArray(importado)
+        ) {
+          throw new Error("Estrutura inválida.");
+        }
+
+        const confirmado = confirm(
+          "A importação substituirá os dados atuais. Deseja continuar?"
+        );
+
+        if (!confirmado) return;
+
+        dados = {
+          concursos: normalizarArray(importado.concursos),
+          questoes: normalizarArray(importado.questoes),
+          atividades: normalizarArray(importado.atividades),
+          flashcards: normalizarArray(importado.flashcards),
+          simulados: normalizarArray(importado.simulados),
+          respostas: importado.respostas || {},
+          historico: {
+            questoes: 0,
+            acertos: 0,
+            segundosEstudados: 0,
+            ...(importado.historico || {})
+          }
+        };
+
+        salvarDados();
+        atualizarAplicacao();
+
+        alert("Dados importados com sucesso.");
+      } catch (erro) {
+        console.error("Erro na importação:", erro);
+        alert("Não foi possível importar o arquivo. Verifique o JSON.");
+      } finally {
+        evento.target.value = "";
+      }
+    };
+
+    leitor.readAsText(arquivo);
+  }
+
+  /* =========================================================
+     INICIALIZAÇÃO
+  ========================================================= */
+
+  function iniciarAplicacao() {
+    carregarDados();
+
+    configurarData();
+    configurarNavegacao();
+    configurarConcursos();
+    configurarQuestoes();
+    configurarSimulados();
+    configurarCronograma();
+    configurarFlashcards();
+    configurarPomodoro();
+    configurarImportacaoExportacao();
+
+    atualizarAplicacao();
+
+    const secaoInicial =
+      document.querySelector(".page-section.active")?.id ||
+      "dashboard";
+
+    abrirSecao(secaoInicial);
+
+    console.log("Estudei Concurso iniciado.");
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener(
+      "DOMContentLoaded",
+      iniciarAplicacao
+    );
+  } else {
+    iniciarAplicacao();
+  }
+
+})();
