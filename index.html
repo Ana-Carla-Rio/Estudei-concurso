@@ -1,64 +1,157 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#f6f8fc">
+  <meta name="description" content="Painel de estudos para organização e acompanhamento de concursos públicos.">
+
   <title>Estudei Concurso - Painel de Estudos</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="styles.css">
 </head>
+
 <body>
   <header class="gmail-topbar">
-    <button type="button" class="icon-btn" id="menuToggle" aria-label="Alternar barra lateral">Menu</button>
+    <button
+      type="button"
+      class="icon-btn"
+      id="menuToggle"
+      aria-label="Alternar barra lateral"
+      aria-expanded="true"
+    >
+      Menu
+    </button>
+
     <span class="gmail-brand">Estudei Concurso</span>
-    <input type="search" class="gmail-search" id="buscaGlobal" placeholder="Buscar editais, questoes ou topicos">
+
+    <input
+      type="search"
+      class="gmail-search"
+      id="buscaGlobal"
+      placeholder="Buscar editais, questões ou tópicos"
+      aria-label="Buscar no painel"
+    >
+
     <span class="today-date" id="currentDate"></span>
   </header>
 
   <div class="gmail-shell">
+
     <aside class="gmail-sidebar" id="gmailSidebar">
+
       <button type="button" class="gmail-compose" id="acaoPrincipal">
         + <span class="compose-label">Novo concurso</span>
       </button>
 
-      <nav class="gmail-nav" aria-label="Secoes do painel">
-        <button type="button" class="gmail-tab active" data-section="dashboard"><span class="tab-label">Visao geral</span></button>
-        <button type="button" class="gmail-tab" data-section="concursos"><span class="tab-label">Meus concursos</span></button>
-        <button type="button" class="gmail-tab" data-section="questoes"><span class="tab-label">Questoes</span></button>
-        <button type="button" class="gmail-tab" data-section="simulados"><span class="tab-label">Simulados</span></button>
-        <button type="button" class="gmail-tab" data-section="cronograma"><span class="tab-label">Cronograma</span></button>
-        <button type="button" class="gmail-tab" data-section="flashcards"><span class="tab-label">Flashcards</span></button>
-        <button type="button" class="gmail-tab" data-section="pomodoro"><span class="tab-label">Pomodoro</span></button>
-        <button type="button" class="gmail-tab" data-section="progresso"><span class="tab-label">Meu progresso</span></button>
+      <nav class="gmail-nav" aria-label="Seções do painel">
+
+        <button
+          type="button"
+          class="gmail-tab active"
+          data-section="dashboard"
+          aria-current="page"
+        >
+          <span class="tab-label">Visão geral</span>
+        </button>
+
+        <button type="button" class="gmail-tab" data-section="concursos">
+          <span class="tab-label">Meus concursos</span>
+        </button>
+
+        <button type="button" class="gmail-tab" data-section="questoes">
+          <span class="tab-label">Questões</span>
+        </button>
+
+        <button type="button" class="gmail-tab" data-section="simulados">
+          <span class="tab-label">Simulados</span>
+        </button>
+
+        <button type="button" class="gmail-tab" data-section="cronograma">
+          <span class="tab-label">Cronograma</span>
+        </button>
+
+        <button type="button" class="gmail-tab" data-section="flashcards">
+          <span class="tab-label">Flashcards</span>
+        </button>
+
+        <button type="button" class="gmail-tab" data-section="pomodoro">
+          <span class="tab-label">Pomodoro</span>
+        </button>
+
+        <button type="button" class="gmail-tab" data-section="progresso">
+          <span class="tab-label">Meu progresso</span>
+        </button>
+
       </nav>
 
       <div class="sidebar-tools">
-        <button type="button" class="tool-btn" id="btn-export-data">Exportar</button>
+
+        <button type="button" class="tool-btn" id="btn-export-data">
+          Exportar
+        </button>
+
         <label class="tool-btn" for="input-import-data">
           Importar
-          <input type="file" id="input-import-data" accept="application/json,.json" hidden>
+          <input
+            type="file"
+            id="input-import-data"
+            accept="application/json,.json"
+            hidden
+          >
         </label>
+
       </div>
     </aside>
 
     <main class="gmail-main">
       <div class="gmail-sheet">
-        <section class="page-section active" id="dashboard"><div id="dashboardContainer"></div></section>
-        <section class="page-section" id="concursos"><div id="concursosContainer"></div></section>
-        <section class="page-section" id="questoes"><div id="questoesContainer"></div></section>
-        <section class="page-section" id="simulados"><div id="simuladosContainer"></div></section>
-        <section class="page-section" id="cronograma"><div id="cronogramaContainer"></div></section>
-        <section class="page-section" id="flashcards"><div id="flashcardsContainer"></div></section>
-        <section class="page-section" id="pomodoro"><div id="pomodoroContainer"></div></section>
-        <section class="page-section" id="progresso"><div id="progressoContainer"></div></section>
+
+        <section class="page-section active" id="dashboard">
+          <div id="dashboardContainer"></div>
+        </section>
+
+        <section class="page-section" id="concursos">
+          <div id="concursosContainer"></div>
+        </section>
+
+        <section class="page-section" id="questoes">
+          <div id="questoesContainer"></div>
+        </section>
+
+        <section class="page-section" id="simulados">
+          <div id="simuladosContainer"></div>
+        </section>
+
+        <section class="page-section" id="cronograma">
+          <div id="cronogramaContainer"></div>
+        </section>
+
+        <section class="page-section" id="flashcards">
+          <div id="flashcardsContainer"></div>
+        </section>
+
+        <section class="page-section" id="pomodoro">
+          <div id="pomodoroContainer"></div>
+        </section>
+
+        <section class="page-section" id="progresso">
+          <div id="progressoContainer"></div>
+        </section>
+
       </div>
     </main>
+
   </div>
 
-  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <div
+    id="toast"
+    class="toast"
+    role="status"
+    aria-live="polite"
+    hidden
+  ></div>
 
   <script src="app.js"></script>
 </body>
