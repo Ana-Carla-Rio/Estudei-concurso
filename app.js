@@ -15,76 +15,60 @@
      INICIALIZAÇÃO E ARMAZENAMENTO
   ===================================================== */
 
-  function carregarDados() {
-    dados = StorageService.carregar();
+ function carregarDados() {
+  dados = StorageService.carregar() || {};
 
-    dados.concursos ||= [];
-    dados.questoes ||= [];
-    dados.atividades ||= [];
-    dados.flashcards ||= [];
-    dados.simulados ||= [];
+  dados.concursos ||= [];
+  dados.questoes ||= [];
+  dados.atividades ||= [];
+  dados.flashcards ||= [];
+  dados.simulados ||= [];
 
-    dados.historico ||= {
-      questoes: 0,
-      acertos: 0,
-      segundosEstudados: 0
-    };
+  dados.historico ||= {
+    questoes: 0,
+    acertos: 0,
+    segundosEstudados: 0
+  };
 
-    // Completa a lista com os concursos iniciais.
-    // Não remove concursos personalizados.
-    ConcursosIniciais.forEach(concursoInicial => {
-      const jaExiste = dados.concursos.some(concurso =>
-        String(concurso.id) === String(concursoInicial.id)
-      );
+  // Carrega os concursos iniciais sem duplicar registros existentes.
+  const concursosIniciais = window.ConcursosIniciais || [];
 
-      if (!jaExiste) {
-        dados.concursos.push({ ...concursoInicial });
-      }
-    });
-
-    // Acrescenta questões iniciais sem duplicar.
-    QuestoesIniciais.forEach(questaoInicial => {
-      const jaExiste = dados.questoes.some(questao =>
-        String(questao.id) === String(questaoInicial.id)
-      );
-
-      if (!jaExiste) {
-        dados.questoes.push({ ...questaoInicial });
-      }
-    });
-
-    // Importa o banco completo de questões.
-    const banco = Array.isArray(window.BANCO_QUESTOES)
-      ? window.BANCO_QUESTOES
-      : [];
-
-    const idsExistentes = new Set(
-      dados.questoes.map(questao => String(questao.id))
+  concursosIniciais.forEach(concursoInicial => {
+    const jaExiste = dados.concursos.some(concurso =>
+      String(concurso.id) === String(concursoInicial.id)
     );
 
-    let novasQuestoes = 0;
+    if (!jaExiste) {
+      dados.concursos.push({ ...concursoInicial });
+    }
+  });
 
-    banco.forEach(questao => {
-      if (!questao.id) return;
+  // Carrega o banco atualizado de questões.
+  const bancoQuestoes = window.BANCO_QUESTOES || [];
 
-      const id = String(questao.id);
+  bancoQuestoes.forEach(questaoOriginal => {
+    const jaExiste = dados.questoes.some(questao =>
+      String(questao.id) === String(questaoOriginal.id)
+    );
 
-      if (idsExistentes.has(id)) return;
+    if (jaExiste) return;
 
-      dados.questoes.push({ ...questao });
+    // O banco fornece a resposta correta como letra.
+    // O módulo de questões trabalha com índice numérico.
+    const indiceCorreto = typeof questaoOriginal.correta === "string"
+      ? questaoOriginal.correta.toUpperCase().charCodeAt(0) - 65
+      : questaoOriginal.correta;
 
-      idsExistentes.add(id);
-      novasQuestoes++;
+    dados.questoes.push({
+      ...questaoOriginal,
+      correta: indiceCorreto,
+      respondida: false,
+      respostaSelecionada: null
     });
+  });
 
-    console.log("Banco de questões carregado:", {
-      totalNoBanco: banco.length,
-      novasQuestoes,
-      totalNaAplicacao: dados.questoes.length
-    });
-
-    salvarDados();
-  }
+  salvarDados();
+}
 
   function salvarDados() {
     const sucesso = StorageService.salvar(dados);
