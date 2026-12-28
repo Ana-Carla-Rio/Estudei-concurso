@@ -1,292 +1,300 @@
-/* =====================================================
-   ESTUDEI CONCURSO
-   Módulo de Questões
-===================================================== */
 
-(() => {
+/* =========================================================
+   MÓDULO QUESTÕES
+========================================================= */
+
+window.ModuloQuestoes = (() => {
   "use strict";
 
   const LETRAS = ["A", "B", "C", "D", "E"];
 
-  /* =====================================================
-     SEGURANÇA E FORMATAÇÃO
-  ===================================================== */
+  /* =======================================================
+     UTILITÁRIOS
+  ======================================================= */
 
-  function escapar(valor) {
-    return String(valor ?? "")
+  function escaparHtml(texto) {
+    return String(texto ?? "")
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#039;");
+      .replace(/'/g, "&#39;");
+  }
+
+  function obterConcursoQuestao(questao) {
+    return String(
+      questao?.concurso ??
+      questao?.concursoId ??
+      questao?.edital ??
+      ""
+    ).trim();
   }
 
   function obterIndiceCorreto(questao) {
+    if (!questao) return -1;
+
     if (typeof questao.correta === "number") {
       return questao.correta;
     }
 
-    return LETRAS.indexOf(
-      String(questao.correta || "").toUpperCase()
-    );
+    const bruto = String(questao.correta ?? "").trim();
+
+    if (/^[0-9]+$/.test(bruto)) {
+      return Number(bruto);
+    }
+
+    return LETRAS.indexOf(bruto.toUpperCase());
   }
 
-  function obterAlternativas(questao) {
-    return Array.isArray(questao.alternativas)
-      ? questao.alternativas
-      : [];
-  }
+  /* =======================================================
+     FILTROS
+  ======================================================= */
 
-  /* =====================================================
-     FILTRAGEM
-  ===================================================== */
+  function filtrar(questoes = [], filtros = {}) {
+    const concurso = String(filtros.concurso || "").trim();
+    const disciplina = String(filtros.disciplina || "").trim();
 
-  function filtrar(questoes, filtros = {}) {
-    const concurso = String(filtros.concurso || "");
-    const disciplina = String(filtros.disciplina || "");
+    const lista = Array.isArray(questoes) ? questoes : [];
 
-    return questoes.filter(questao => {
+    return lista.filter(questao => {
+      const concursoQuestao = obterConcursoQuestao(questao);
+      const disciplinaQuestao = String(
+        questao.disciplina || ""
+      ).trim();
+
       const correspondeConcurso =
-        !concurso ||
-        String(questao.concurso || "") === concurso;
+        !concurso || concursoQuestao === concurso;
 
       const correspondeDisciplina =
-        !disciplina ||
-        questao.disciplina === disciplina;
+        !disciplina || disciplinaQuestao === disciplina;
 
       return correspondeConcurso && correspondeDisciplina;
     });
   }
 
-  /* =====================================================
-     RENDERIZAÇÃO
-  ===================================================== */
+  /* =======================================================
+     RESPONDER QUESTÃO
+  ======================================================= */
 
-  function renderizar(questoes, filtros = {}) {
+  function responder(questao, alternativa) {
+    if (
+      !questao ||
+      !Array.isArray(questao.alternativas) ||
+      questao.respondida
+    ) {
+      return {
+        valido: false,
+        acertou: false
+      };
+    }
+
+    const selecionada = Number(alternativa);
+
+    if (
+      !Number.isInteger(selecionada) ||
+      selecionada < 0 ||
+      selecionada >= questao.alternativas.length
+    ) {
+      return {
+        valido: false,
+        acertou: false
+      };
+    }
+
+    const correta = obterIndiceCorreto(questao);
+
+    if (
+      correta < 0 ||
+      correta >= questao.alternativas.length
+    ) {
+      return {
+        valido: false,
+        acertou: false
+      };
+    }
+
+    const acertou = selecionada === correta;
+
+    questao.respondida = true;
+    questao.respostaSelecionada = selecionada;
+
+    return {
+      valido: true,
+      acertou,
+      correta,
+      selecionada,
+      explicacao:
+        questao.explicacao ||
+        questao.comentario ||
+        ""
+    };
+  }
+
+  /* =======================================================
+     RENDERIZAR QUESTÕES
+  ======================================================= */
+
+  function renderizar(questoes = [], filtros = {}) {
     const container = document.getElementById(
       "questoesContainer"
     );
 
     if (!container) return;
 
-    const lista = Array.isArray(questoes)
-      ? questoes
-      : [];
+    const lista = filtrar(questoes, filtros);
 
-    const filtradas = filtrar(lista, filtros);
+    const itensHtml = lista.length
+      ? lista
+          .map((questao, i) => {
+            const id = escaparHtml(questao.id);
 
-    if (!filtradas.length) {
-      container.innerHTML = `
-        <div class="empty-state">
-          <h3>Nenhuma questão encontrada</h3>
-          <p>
-            Não existem questões para os filtros selecionados.
-            Experimente selecionar outro concurso ou disciplina.
-          </p>
-        </div>
+            const enunciado = escaparHtml(
+              questao.enunciado ||
+              questao.pergunta ||
+              "Questão sem enunciado"
+            );
+
+            const disciplina = escaparHtml(
+              questao.disciplina || "Geral"
+            );
+
+            const alternativas = Array.isArray(
+              questao.alternativas
+            )
+              ? questao.alternativas
+              : [];
+
+            const correta = obterIndiceCorreto(questao);
+
+            const selecionada =
+              questao.respostaSelecionada !== undefined &&
+              questao.respostaSelecionada !== null
+                ? Number(questao.respostaSelecionada)
+                : -1;
+
+            const respondida = Boolean(questao.respondida);
+
+            const opcoesHtml = alternativas
+              .map((alternativa, idx) => {
+                const letra = LETRAS[idx] || String(idx + 1);
+
+                let classeEstado = "";
+
+                if (respondida) {
+                  if (idx === correta) {
+                    classeEstado = "opcao-correta";
+                  } else if (idx === selecionada) {
+                    classeEstado = "opcao-incorreta";
+                  }
+                }
+
+                return `
+                  <button
+                    type="button"
+                    class="alternativa-btn ${classeEstado}"
+                    data-action="responder-questao"
+                    data-questao-id="${id}"
+                    data-alternativa="${idx}"
+                    ${respondida ? "disabled" : ""}
+                  >
+                    <strong>${escaparHtml(letra)})</strong>
+                    ${escaparHtml(alternativa)}
+                  </button>
+                `;
+              })
+              .join("");
+
+            let feedbackInicial = "";
+            let classeFeedback = "";
+
+            if (respondida) {
+              const acertou = selecionada === correta;
+
+              classeFeedback = acertou
+                ? "correto"
+                : "incorreto";
+
+              feedbackInicial = acertou
+                ? "Resposta correta!"
+                : "Resposta incorreta.";
+
+              const explicacao = questao.explicacao ||
+                questao.comentario ||
+                "";
+
+              if (explicacao) {
+                feedbackInicial +=
+                  " " + escaparHtml(explicacao);
+              }
+            }
+
+            return `
+              <article
+                class="card questao-card"
+                data-questao-id="${id}"
+              >
+                <div class="questao-meta">
+                  <span>Questão ${i + 1}</span>
+                  <span>${disciplina}</span>
+                </div>
+
+                <p class="questao-enunciado">
+                  ${enunciado}
+                </p>
+
+                <div class="alternativas-lista">
+                  ${opcoesHtml}
+                </div>
+
+                <div
+                  id="resultado-${id}"
+                  class="questao-feedback ${classeFeedback}"
+                  aria-live="polite"
+                >
+                  ${feedbackInicial}
+                </div>
+              </article>
+            `;
+          })
+          .join("")
+      : `
+        <p class="empty-state">
+          Nenhuma questão encontrada para os filtros selecionados.
+        </p>
       `;
-      return;
-    }
 
     container.innerHTML = `
-      <div class="questoes-lista">
-        <div class="questoes-resumo">
-          <span>
-            ${filtradas.length}
-            ${filtradas.length === 1 ? "questão encontrada" : "questões encontradas"}
-          </span>
-        </div>
+      <div class="questoes-toolbar">
+        <select
+          id="filtroConcursoQuestoes"
+          aria-label="Filtrar por concurso"
+        >
+          <option value="">Todos os concursos</option>
+        </select>
 
-        ${filtradas.map(renderizarQuestao).join("")}
+        <select
+          id="filtroDisciplina"
+          aria-label="Filtrar por disciplina"
+        >
+          <option value="">Todas as disciplinas</option>
+        </select>
+      </div>
+
+      <div class="questoes-lista">
+        ${itensHtml}
       </div>
     `;
   }
 
-  /* =====================================================
-     CARTÃO DE QUESTÃO
-  ===================================================== */
-
-  function renderizarQuestao(questao, indice) {
-    const alternativas = obterAlternativas(questao);
-    const correta = obterIndiceCorreto(questao);
-
-    const respondida =
-      questao.respondida === true ||
-      questao.respostaSelecionada !== undefined &&
-      questao.respostaSelecionada !== null;
-
-    const selecionada = Number(
-      questao.respostaSelecionada
-    );
-
-    const acertou = respondida && selecionada === correta;
-
-    const opcoesHTML = alternativas.map((alternativa, i) => {
-      const letra = LETRAS[i];
-
-      const foiSelecionada =
-        respondida && selecionada === i;
-
-      const ehCorreta =
-        respondida && correta === i;
-
-      let classe = "questao-alternativa";
-
-      if (foiSelecionada) {
-        classe += acertou
-          ? " alternativa-correta"
-          : " alternativa-incorreta";
-      }
-
-      if (ehCorreta && !acertou) {
-        classe += " alternativa-gabarito";
-      }
-
-      return `
-        <button
-          type="button"
-          class="${classe}"
-          data-responder-questao="${escapar(questao.id)}"
-          data-alternativa="${i}"
-          ${respondida ? "disabled" : ""}
-        >
-          <span class="alternativa-letra">
-            ${letra}
-          </span>
-
-          <span class="alternativa-texto">
-            ${escapar(alternativa)}
-          </span>
-
-          ${
-            ehCorreta
-              ? '<span class="alternativa-status">Correta</span>'
-              : ""
-          }
-        </button>
-      `;
-    }).join("");
-
-    const resultadoHTML = respondida
-      ? `
-        <div
-          id="resultado-${escapar(questao.id)}"
-          class="questao-resultado ${acertou ? "correto" : "incorreto"}"
-        >
-          <strong>
-            ${acertou ? "Resposta correta!" : "Resposta incorreta."}
-          </strong>
-
-          <p>
-            Gabarito: ${LETRAS[correta] || "Não informado"}
-          </p>
-
-          ${
-            questao.explicacao
-              ? `<p>${escapar(questao.explicacao)}</p>`
-              : ""
-          }
-        </div>
-      `
-      : `
-        <div
-          id="resultado-${escapar(questao.id)}"
-          class="questao-resultado"
-          aria-live="polite"
-        ></div>
-      `;
-
-    return `
-      <article
-        class="questao-card"
-        data-questao-id="${escapar(questao.id)}"
-      >
-        <div class="questao-cabecalho">
-
-          <div class="questao-identificacao">
-            <span class="questao-numero">
-              Questão ${indice + 1}
-            </span>
-
-            <span class="questao-disciplina">
-              ${escapar(questao.disciplina)}
-            </span>
-          </div>
-
-          <div class="questao-origem">
-            ${escapar(questao.banca || "Autoral")}
-            ${questao.ano ? " • " + escapar(questao.ano) : ""}
-          </div>
-
-        </div>
-
-        <div class="questao-enunciado">
-          ${escapar(questao.enunciado)}
-        </div>
-
-        <div class="questao-alternativas">
-          ${opcoesHTML}
-        </div>
-
-        ${resultadoHTML}
-
-      </article>
-    `;
-  }
-
-  /* =====================================================
-     CORREÇÃO DA RESPOSTA
-  ===================================================== */
-
-  function responder(questao, alternativa) {
-    if (!questao || questao.respondida) {
-      return {
-        valido: false,
-        acertou: false,
-        explicacao: ""
-      };
-    }
-
-    const alternativas = obterAlternativas(questao);
-    const correta = obterIndiceCorreto(questao);
-
-    const indice = Number(alternativa);
-
-    if (
-      !Number.isInteger(indice) ||
-      indice < 0 ||
-      indice >= alternativas.length ||
-      correta < 0
-    ) {
-      return {
-        valido: false,
-        acertou: false,
-        explicacao: ""
-      };
-    }
-
-    const acertou = indice === correta;
-
-    questao.respondida = true;
-    questao.respostaSelecionada = indice;
-
-    return {
-      valido: true,
-      acertou,
-      correta,
-      selecionada: indice,
-      explicacao: questao.explicacao || ""
-    };
-  }
-
-  /* =====================================================
+  /* =======================================================
      API PÚBLICA DO MÓDULO
-  ===================================================== */
+  ======================================================= */
 
-  window.ModuloQuestoes = {
+  return {
     renderizar,
     responder,
-    filtrar
+    filtrar,
+    obterIndiceCorreto
   };
 
 })();
