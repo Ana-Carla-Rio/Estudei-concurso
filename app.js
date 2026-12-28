@@ -1,4 +1,3 @@
-
 (() => {
   "use strict";
 
@@ -124,12 +123,12 @@
 
   function atualizarConcursosInscritos() {
     const idsInscritos = new Set(
-      CONCURSOS_INSCRITOS.map((concurso) => concurso.id)
+      CONCURSOS_INSCRITOS.map(concurso => concurso.id)
     );
 
-    const concursosAtualizados = CONCURSOS_INSCRITOS.map((novo) => {
+    const concursosAtualizados = CONCURSOS_INSCRITOS.map(novo => {
       const existente = state.concursos.find(
-        (concurso) => concurso.id === novo.id
+        concurso => concurso.id === novo.id
       );
 
       return {
@@ -139,7 +138,7 @@
     });
 
     const concursosAdicionais = state.concursos.filter(
-      (concurso) =>
+      concurso =>
         !idsInscritos.has(concurso.id) &&
         concurso.id !== "ms-fns-2026"
     );
@@ -173,25 +172,11 @@
       console.error("Erro ao carregar os dados:", erro);
     }
 
-    if (!Array.isArray(state.concursos)) {
-      state.concursos = [];
-    }
-
-    if (!Array.isArray(state.questoes)) {
-      state.questoes = [];
-    }
-
-    if (!Array.isArray(state.simulados)) {
-      state.simulados = [];
-    }
-
-    if (!Array.isArray(state.atividades)) {
-      state.atividades = [];
-    }
-
-    if (!Array.isArray(state.flashcards)) {
-      state.flashcards = [];
-    }
+    if (!Array.isArray(state.concursos)) state.concursos = [];
+    if (!Array.isArray(state.questoes)) state.questoes = [];
+    if (!Array.isArray(state.simulados)) state.simulados = [];
+    if (!Array.isArray(state.atividades)) state.atividades = [];
+    if (!Array.isArray(state.flashcards)) state.flashcards = [];
 
     atualizarConcursosInscritos();
 
@@ -253,11 +238,11 @@
     state.secaoAtiva = alvo;
     salvar();
 
-    document.querySelectorAll(".page-section").forEach((secao) => {
+    document.querySelectorAll(".page-section").forEach(secao => {
       secao.classList.toggle("active", secao.id === alvo);
     });
 
-    document.querySelectorAll(".gmail-tab[data-section]").forEach((tab) => {
+    document.querySelectorAll(".gmail-tab[data-section]").forEach(tab => {
       const ativa = tab.dataset.section === alvo;
 
       tab.classList.toggle("active", ativa);
@@ -303,7 +288,7 @@
     const horas = (h.segundosEstudados / 3600).toFixed(1);
 
     const concursosPrioritarios = state.concursos.filter(
-      (concurso) => concurso.prioridade === "Alta"
+      concurso => concurso.prioridade === "Alta"
     ).length;
 
     el.innerHTML = `
@@ -349,7 +334,7 @@
     const el = document.getElementById("concursosContainer");
     if (!el) return;
 
-    const lista = state.concursos.filter((c) =>
+    const lista = state.concursos.filter(c =>
       bateBusca([
         c.nome,
         c.orgao,
@@ -362,7 +347,7 @@
     );
 
     el.innerHTML = lista.length
-      ? lista.map((c) => `
+      ? lista.map(c => `
           <div class="card concurso-card">
             <div class="concurso-header">
               <strong>${esc(c.nome)}</strong>
@@ -413,7 +398,7 @@
     const el = document.getElementById("questoesContainer");
     if (!el) return;
 
-    const lista = state.questoes.filter((q) =>
+    const lista = state.questoes.filter(q =>
       bateBusca([
         q.disciplina,
         q.enunciado,
@@ -422,11 +407,11 @@
     );
 
     el.innerHTML = lista.length
-      ? lista.map((q) => {
+      ? lista.map(q => {
           const resp = state.respostas[q.id];
 
           const concurso = state.concursos.find(
-            (c) => c.id === q.concurso
+            c => c.id === q.concurso
           );
 
           return `
@@ -484,12 +469,12 @@
     const el = document.getElementById("simuladosContainer");
     if (!el) return;
 
-    const lista = state.simulados.filter((s) =>
+    const lista = state.simulados.filter(s =>
       bateBusca([s.nome])
     );
 
     el.innerHTML = lista.length
-      ? lista.map((s) => `
+      ? lista.map(s => `
           <div class="card">
             <strong>${esc(s.nome)}</strong>
             <p style="margin-top:8px;">
@@ -505,12 +490,12 @@
     const el = document.getElementById("cronogramaContainer");
     if (!el) return;
 
-    const lista = state.atividades.filter((a) =>
+    const lista = state.atividades.filter(a =>
       bateBusca([a.titulo, a.disciplina])
     );
 
     el.innerHTML = lista.length
-      ? lista.map((a) => `
+      ? lista.map(a => `
           <div class="card acoes-linha" style="justify-content:space-between;">
             <div>
               <strong style="${a.feita ? "text-decoration:line-through;opacity:.6;" : ""}">
@@ -661,6 +646,7 @@
     const orgao = prompt("Órgão:");
     const cargo = prompt("Cargo:");
     const banca = prompt("Banca:");
+
     const prioridade =
       prompt("Prioridade (Alta, Média ou Baixa):", "Média") || "Média";
 
@@ -689,7 +675,7 @@
 
     const concursoEscolhido = prompt(
       "ID do concurso (opcional):\n" +
-      state.concursos.map((c) => `${c.id} - ${c.nome}`).join("\n")
+      state.concursos.map(c => `${c.id} - ${c.nome}`).join("\n")
     );
 
     const alternativas = [];
@@ -715,7 +701,7 @@
     state.questoes.unshift({
       id: "q-" + Date.now(),
       concurso: state.concursos.some(
-        (c) => c.id === concursoEscolhido
+        c => c.id === concursoEscolhido
       )
         ? concursoEscolhido
         : "",
@@ -749,10 +735,7 @@
         `${q.enunciado}\n\nDigite A, B, C ou D:`
       );
 
-      if (
-        resp &&
-        resp.trim().toUpperCase() === q.correta
-      ) {
+      if (resp && resp.trim().toUpperCase() === q.correta) {
         acertos += 1;
       }
     });
@@ -857,7 +840,7 @@
   }
 
   function bind() {
-    document.querySelectorAll(".gmail-tab[data-section]").forEach((tab) => {
+    document.querySelectorAll(".gmail-tab[data-section]").forEach(tab => {
       tab.addEventListener("click", () => {
         abrirSecao(tab.dataset.section);
       });
@@ -878,12 +861,12 @@
       }
     });
 
-    document.getElementById("buscaGlobal")?.addEventListener("input", (e) => {
+    document.getElementById("buscaGlobal")?.addEventListener("input", e => {
       state.busca = e.target.value || "";
       render(state.secaoAtiva);
     });
 
-    document.addEventListener("click", (e) => {
+    document.addEventListener("click", e => {
       const alvo = e.target instanceof Element ? e.target : null;
       if (!alvo) return;
 
@@ -899,7 +882,7 @@
 
       if (rem) {
         state.concursos = state.concursos.filter(
-          (c) => String(c.id) !== String(rem)
+          c => String(c.id) !== String(rem)
         );
 
         salvar();
@@ -915,7 +898,7 @@
         const letra = alt.dataset.letra;
 
         const q = state.questoes.find(
-          (x) => String(x.id) === String(qid)
+          x => String(x.id) === String(qid)
         );
 
         if (!q || state.respostas[qid]) return;
@@ -937,7 +920,7 @@
 
       if (tog) {
         const atividade = state.atividades.find(
-          (x) => String(x.id) === String(tog)
+          x => String(x.id) === String(tog)
         );
 
         if (atividade) {
@@ -1045,7 +1028,7 @@
 
     document
       .getElementById("input-import-data")
-      ?.addEventListener("change", (e) => {
+      ?.addEventListener("change", e => {
         const file = e.target.files?.[0];
         if (!file) return;
 
