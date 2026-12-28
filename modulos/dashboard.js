@@ -1,5 +1,7 @@
+
 /* =========================================================
-   MÓDULO DASHBOARD
+   ESTUDEI CONCURSO
+   MÓDULO: VISÃO GERAL DOS ESTUDOS
 ========================================================= */
 
 window.ModuloDashboard = (() => {
@@ -13,85 +15,200 @@ window.ModuloDashboard = (() => {
     if (horas > 0) {
       return `${horas}h ${minutos}min`;
     }
+
     return `${minutos}min`;
+  }
+
+  function escaparHTML(valor) {
+    return String(valor ?? "").replace(/[&<>"']/g, caractere => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    })[caractere]);
   }
 
   function atualizar(dados) {
     const container = document.getElementById("dashboardContainer");
+
     if (!container || !dados) return;
 
-    const totalConcursos = Array.isArray(dados.concursos)
-      ? dados.concursos.length
-      : 0;
-    const totalQuestoes = Array.isArray(dados.questoes)
-      ? dados.questoes.length
-      : 0;
+    const concursos = Array.isArray(dados.concursos)
+      ? dados.concursos
+      : [];
+
+    const questoes = Array.isArray(dados.questoes)
+      ? dados.questoes
+      : [];
+
+    const atividades = Array.isArray(dados.atividades)
+      ? dados.atividades
+      : [];
+
+    const simulados = Array.isArray(dados.simulados)
+      ? dados.simulados
+      : [];
+
+    const flashcards = Array.isArray(dados.flashcards)
+      ? dados.flashcards
+      : [];
+
     const respondidas = Number(dados.historico?.questoes) || 0;
     const acertos = Number(dados.historico?.acertos) || 0;
-    const taxaAcerto =
-      respondidas > 0 ? Math.round((acertos / respondidas) * 100) : 0;
 
-    const atividadesPendentes = Array.isArray(dados.atividades)
-      ? dados.atividades.filter(a => !a.concluida).length
+    const taxaAcerto = respondidas > 0
+      ? Math.round((acertos / respondidas) * 100)
       : 0;
 
-    const totalSimulados = Array.isArray(dados.simulados)
-      ? dados.simulados.length
-      : 0;
+    const atividadesPendentes = atividades.filter(
+      atividade => !atividade.concluida
+    ).length;
 
-    const totalFlashcards = Array.isArray(dados.flashcards)
-      ? dados.flashcards.length
-      : 0;
+    const tempoEstudado = formatarTempo(
+      dados.historico?.segundosEstudados
+    );
 
-    const tempoEstudado = formatarTempo(dados.historico?.segundosEstudados);
+    const indicadores = [
+      {
+        classe: "dashboard-card-concursos",
+        simbolo: "C",
+        titulo: "Concursos cadastrados",
+        valor: concursos.length,
+        descricao: "Seus processos seletivos"
+      },
+      {
+        classe: "dashboard-card-questoes",
+        simbolo: "Q",
+        titulo: "Banco de questões",
+        valor: questoes.length,
+        descricao: "Questões disponíveis"
+      },
+      {
+        classe: "dashboard-card-respondidas",
+        simbolo: "R",
+        titulo: "Questões respondidas",
+        valor: respondidas,
+        descricao: "Questões já resolvidas"
+      },
+      {
+        classe: "dashboard-card-acertos",
+        simbolo: "%",
+        titulo: "Taxa de acerto",
+        valor: `${taxaAcerto}%`,
+        descricao: `${acertos} acertos em ${respondidas} respostas`,
+        progresso: taxaAcerto
+      },
+      {
+        classe: "dashboard-card-atividades",
+        simbolo: "A",
+        titulo: "Atividades pendentes",
+        valor: atividadesPendentes,
+        descricao: "Tarefas para concluir"
+      },
+      {
+        classe: "dashboard-card-simulados",
+        simbolo: "S",
+        titulo: "Simulados criados",
+        valor: simulados.length,
+        descricao: "Seus simulados"
+      },
+      {
+        classe: "dashboard-card-flashcards",
+        simbolo: "F",
+        titulo: "Flashcards",
+        valor: flashcards.length,
+        descricao: "Cartões de revisão"
+      },
+      {
+        classe: "dashboard-card-tempo",
+        simbolo: "T",
+        titulo: "Tempo estudado",
+        valor: escaparHTML(tempoEstudado),
+        descricao: "Tempo total registrado"
+      }
+    ];
 
     container.innerHTML = `
-      <div class="section-header">
-        <h2>Visão geral dos estudos</h2>
-        <p>Acompanhe seus concursos, questões e ritmo de preparação.</p>
-      </div>
+      <section class="dashboard-pagina">
 
-      <div class="stats-grid">
-        <article class="stat-card">
-          <span class="stat-label">Concursos cadastrados</span>
-          <strong class="stat-value">${totalConcursos}</strong>
-        </article>
+        <header class="dashboard-header">
+          <div>
+            <span class="dashboard-eyebrow">
+              PAINEL DE ESTUDOS
+            </span>
 
-        <article class="stat-card">
-          <span class="stat-label">Banco de questões</span>
-          <strong class="stat-value">${totalQuestoes}</strong>
-        </article>
+            <h2>Visão geral dos estudos</h2>
 
-        <article class="stat-card">
-          <span class="stat-label">Questões respondidas</span>
-          <strong class="stat-value">${respondidas}</strong>
-        </article>
+            <p>
+              Acompanhe sua preparação, seus resultados
+              e sua evolução.
+            </p>
+          </div>
+        </header>
 
-        <article class="stat-card">
-          <span class="stat-label">Taxa de acerto</span>
-          <strong class="stat-value">${taxaAcerto}%</strong>
-        </article>
+        <div class="dashboard-section-title">
+          <h3>Resumo da preparação</h3>
+          <span>${concursos.length} concursos ativos no painel</span>
+        </div>
 
-        <article class="stat-card">
-          <span class="stat-label">Atividades pendentes</span>
-          <strong class="stat-value">${atividadesPendentes}</strong>
-        </article>
+        <div class="dashboard-stats">
+          ${indicadores.map(indicador => `
+            <article class="dashboard-stat-card ${indicador.classe}">
 
-        <article class="stat-card">
-          <span class="stat-label">Simulados criados</span>
-          <strong class="stat-value">${totalSimulados}</strong>
-        </article>
+              <div class="dashboard-card-top">
+                <span class="dashboard-card-icon">
+                  ${indicador.simbolo}
+                </span>
 
-        <article class="stat-card">
-          <span class="stat-label">Flashcards</span>
-          <strong class="stat-value">${totalFlashcards}</strong>
-        </article>
+                <span class="dashboard-card-label">
+                  ${indicador.titulo}
+                </span>
+              </div>
 
-        <article class="stat-card">
-          <span class="stat-label">Tempo estudado</span>
-          <strong class="stat-value">${tempoEstudado}</strong>
-        </article>
-      </div>
+              <strong class="dashboard-card-value">
+                ${indicador.valor}
+              </strong>
+
+              <span class="dashboard-card-description">
+                ${indicador.descricao}
+              </span>
+
+              ${
+                indicador.progresso !== undefined
+                  ? `
+                    <div
+                      class="dashboard-progress"
+                      role="progressbar"
+                      aria-valuenow="${indicador.progresso}"
+                      aria-valuemin="0"
+                      aria-valuemax="100"
+                      aria-label="Taxa de acerto"
+                    >
+                      <span style="width: ${indicador.progresso}%"></span>
+                    </div>
+                  `
+                  : ""
+              }
+
+            </article>
+          `).join("")}
+        </div>
+
+        <section class="dashboard-note">
+          <div class="dashboard-note-mark"></div>
+
+          <div>
+            <strong>Continue acompanhando sua evolução</strong>
+            <p>
+              Seus indicadores são atualizados conforme você
+              responde questões, conclui atividades e registra
+              seu tempo de estudo.
+            </p>
+          </div>
+        </section>
+
+      </section>
     `;
   }
 
