@@ -40,6 +40,20 @@
     return String(texto ?? "").trim();
   }
 
+  // Identifica o concurso pelo nome e pelo cargo.
+  function obterRotuloConcurso(concurso) {
+    const nome =
+      concurso.nome ||
+      concurso.orgao ||
+      concurso.id;
+
+    const cargo = concurso.cargo || "";
+
+    return cargo
+      ? `${nome} — ${cargo}`
+      : nome;
+  }
+
   /* =========================================================
      INICIALIZAÇÃO E ARMAZENAMENTO
   ========================================================= */
@@ -378,14 +392,11 @@
   function renderizarQuestoes() {
     if (!moduloDisponivel("ModuloQuestoes")) return;
 
-    // Renderiza usando os filtros que estavam selecionados.
     ModuloQuestoes.renderizar?.(
       dados.questoes,
       { ...filtrosQuestoesAtivos }
     );
 
-    // Os selects são recriados pelo módulo.
-    // Por isso, suas opções são atualizadas depois da renderização.
     atualizarFiltrosQuestoes();
   }
 
@@ -438,8 +449,6 @@
       filtrarConcursos
     );
 
-    // Delegação no container permanente.
-    // A lista interna é recriada pelo módulo.
     elemento("concursosContainer")?.addEventListener(
       "click",
       evento => {
@@ -561,7 +570,6 @@
   ========================================================= */
 
   function configurarQuestoes() {
-    // Delegação: os selects são recriados pelo módulo.
     elemento("questoesContainer")?.addEventListener(
       "change",
       evento => {
@@ -570,6 +578,7 @@
         ) {
           filtrosQuestoesAtivos.concurso =
             evento.target.value;
+
           renderizarQuestoes();
         }
 
@@ -578,6 +587,7 @@
         ) {
           filtrosQuestoesAtivos.disciplina =
             evento.target.value;
+
           renderizarQuestoes();
         }
       }
@@ -607,15 +617,13 @@
       const option = document.createElement("option");
 
       option.value = concurso.id;
-      option.textContent =
-        concurso.nome ||
-        concurso.orgao ||
-        concurso.id;
+
+      // Mostra nome e cargo para diferenciar concursos homônimos.
+      option.textContent = obterRotuloConcurso(concurso);
 
       filtroConcurso.appendChild(option);
     });
 
-    // Só restaura valores que ainda existem nas opções.
     filtroConcurso.value = filtrosQuestoesAtivos.concurso;
 
     if (
@@ -722,8 +730,6 @@
     }
 
     salvarDados();
-
-    // Atualiza os indicadores, o feedback e os botões.
     atualizarAplicacao();
   }
 
@@ -1075,7 +1081,6 @@
           }
         };
 
-        // Atualiza os filtros após a importação.
         filtrosQuestoesAtivos.concurso = "";
         filtrosQuestoesAtivos.disciplina = "";
 
