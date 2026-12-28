@@ -571,3 +571,18 @@ label:focus-within {
   object-fit: contain;
   border-radius: 9px;
 }
+.gmail-logo {
+  display: block;
+  width: 245px;
+  height: 54px;
+  object-fit: contain;
+  object-position: left center;
+  flex-shrink: 0;
+}
+
+@media (max-width: 600px) {
+  .gmail-logo {
+    width: 175px;
+    height: 45px;
+  }
+}
