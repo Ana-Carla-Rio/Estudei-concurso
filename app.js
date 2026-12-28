@@ -636,8 +636,6 @@
       const option = document.createElement("option");
 
       option.value = concurso.id;
-
-      // Mostra nome e cargo para diferenciar concursos homônimos.
       option.textContent = obterRotuloConcurso(concurso);
 
       filtroConcurso.appendChild(option);
@@ -814,363 +812,40 @@
   ========================================================= */
 
   function configurarCronograma() {
-    elemento("addAtividade")?.addEventListener(
-      "click",
-      adicionarAtividade
-    );
+    const container = elemento("cronogramaContainer");
 
-    elemento("cronogramaContainer")?.addEventListener(
-      "click",
-      evento => {
-        const concluir = evento.target.closest(
-          "[data-concluir-atividade], [data-action='concluir-atividade']"
-        );
+    if (!container) return;
 
-        const remover = evento.target.closest(
-          "[data-remover-atividade], [data-action='remover-atividade']"
-        );
+    // Delegação de eventos: o botão é criado dinamicamente
+    // pelo módulo e, por isso, não pode receber listener
+    // diretamente durante a inicialização.
+    container.addEventListener("click", evento => {
+      const adicionar = evento.target.closest("#addAtividade");
 
-        if (concluir) {
-          const id =
-            concluir.dataset.concluirAtividade ||
-            concluir.dataset.id;
-
-          if (moduloDisponivel("ModuloCronograma")) {
-            ModuloCronograma.concluir?.(dados, id);
-          } else {
-            const atividade = dados.atividades.find(
-              item => String(item.id) === String(id)
-            );
-
-            if (atividade) {
-              atividade.concluida = !atividade.concluida;
-            }
-          }
-
-          salvarDados();
-          atualizarAplicacao();
-          return;
-        }
-
-        if (remover) {
-          const id =
-            remover.dataset.removerAtividade ||
-            remover.dataset.id;
-
-          if (!confirm("Deseja remover esta atividade?")) {
-            return;
-          }
-
-          if (moduloDisponivel("ModuloCronograma")) {
-            ModuloCronograma.remover?.(dados, id);
-          } else {
-            dados.atividades = dados.atividades.filter(
-              item => String(item.id) !== String(id)
-            );
-          }
-
-          salvarDados();
-          atualizarAplicacao();
-        }
+      if (adicionar) {
+        adicionarAtividade();
+        return;
       }
-    );
-  }
 
-  function adicionarAtividade() {
-    const titulo = prompt("Qual atividade deseja estudar?");
-
-    if (!titulo?.trim()) return;
-
-    const disciplina = prompt("Disciplina:") || "";
-    const data = prompt("Data (AAAA-MM-DD):") || "";
-    const horario = prompt("Horário (opcional):") || "";
-
-    const novaAtividade = {
-      id: gerarId("atividade"),
-      titulo: titulo.trim(),
-      disciplina: disciplina.trim(),
-      data: data.trim(),
-      horario: horario.trim(),
-      concluida: false
-    };
-
-    if (moduloDisponivel("ModuloCronograma")) {
-      ModuloCronograma.adicionar?.(dados, novaAtividade);
-    } else {
-      dados.atividades.push(novaAtividade);
-    }
-
-    salvarDados();
-    atualizarAplicacao();
-  }
-
-  /* =========================================================
-     FLASHCARDS
-  ========================================================= */
-
-  function configurarFlashcards() {
-    // Delegação para o botão criado dinamicamente pelo módulo.
-    elemento("flashcardsContainer")?.addEventListener(
-      "click",
-      evento => {
-        const adicionar = evento.target.closest("#addFlashcard");
-
-        if (adicionar) {
-          adicionarFlashcard();
-          return;
-        }
-
-        if (!moduloDisponivel("ModuloFlashcards")) return;
-
-        if (evento.target.closest("#virarFlashcard")) {
-          ModuloFlashcards.virar?.(dados.flashcards);
-        }
-
-        if (evento.target.closest("#flashcardAnterior")) {
-          ModuloFlashcards.navegar?.(
-            -1,
-            dados.flashcards
-          );
-        }
-
-        if (evento.target.closest("#flashcardProximo")) {
-          ModuloFlashcards.navegar?.(
-            1,
-            dados.flashcards
-          );
-        }
-
-        salvarDados();
-      }
-    );
-  }
-
-  function adicionarFlashcard() {
-    const pergunta = prompt("Digite a pergunta:");
-
-    if (!pergunta?.trim()) return;
-
-    const resposta = prompt("Digite a resposta:");
-
-    if (!resposta?.trim()) return;
-
-    const novoFlashcard = {
-      id: gerarId("flashcard"),
-      pergunta: pergunta.trim(),
-      resposta: resposta.trim()
-    };
-
-    if (moduloDisponivel("ModuloFlashcards")) {
-      ModuloFlashcards.adicionar?.(dados, novoFlashcard);
-    } else {
-      dados.flashcards.push(novoFlashcard);
-    }
-
-    salvarDados();
-    atualizarAplicacao();
-  }
-
-  /* =========================================================
-     POMODORO
-  ========================================================= */
-
-  function configurarPomodoro() {
-    if (timerInicializado) return;
-
-    if (!moduloDisponivel("ModuloPomodoro")) return;
-
-    if (
-      typeof ModuloPomodoro.iniciarModulo !== "function"
-    ) {
-      console.warn(
-        "O método iniciarModulo não foi encontrado no Pomodoro."
+      const concluir = evento.target.closest(
+        "[data-concluir-atividade], [data-action='concluir-atividade']"
       );
-      return;
-    }
 
-    document.addEventListener(
-      "pomodoro:concluido",
-      evento => {
-        const segundos = Number(
-          evento.detail?.segundos
-        ) || 0;
+      const remover = evento.target.closest(
+        "[data-remover-atividade], [data-action='remover-atividade']"
+      );
 
-        dados.historico.segundosEstudados =
-          (Number(dados.historico.segundosEstudados) || 0) +
-          segundos;
+      if (concluir) {
+        const id =
+          concluir.dataset.concluirAtividade ||
+          concluir.dataset.id;
 
-        salvarDados();
-        atualizarAplicacao();
-      }
-    );
+        if (moduloDisponivel("ModuloCronograma")) {
+          ModuloCronograma.concluir?.(dados, id);
+        } else {
+          const atividade = dados.atividades.find(
+            item => String(item.id) === String(id)
+          );
 
-    ModuloPomodoro.iniciarModulo();
-
-    timerInicializado = true;
-  }
-
-  /* =========================================================
-     EXPORTAÇÃO E IMPORTAÇÃO
-  ========================================================= */
-
-  function configurarImportacaoExportacao() {
-    elemento("btn-export-data")?.addEventListener(
-      "click",
-      exportarDados
-    );
-
-    elemento("input-import-data")?.addEventListener(
-      "change",
-      importarDados
-    );
-  }
-
-  function exportarDados() {
-    const arquivo = new Blob(
-      [JSON.stringify(dados, null, 2)],
-      { type: "application/json" }
-    );
-
-    const url = URL.createObjectURL(arquivo);
-    const link = document.createElement("a");
-
-    link.href = url;
-    link.download = `estudei-concurso-backup-${new Date()
-      .toISOString()
-      .slice(0, 10)}.json`;
-
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-
-    URL.revokeObjectURL(url);
-  }
-
-  function importarDados(evento) {
-    const arquivo = evento.target.files?.[0];
-
-    if (!arquivo) return;
-
-    const leitor = new FileReader();
-
-    leitor.onload = () => {
-      try {
-        const importado = JSON.parse(leitor.result);
-
-        if (
-          !importado ||
-          typeof importado !== "object" ||
-          Array.isArray(importado)
-        ) {
-          throw new Error("Arquivo inválido.");
-        }
-
-        if (!confirm(
-          "A importação substituirá os dados atuais. Deseja continuar?"
-        )) {
-          evento.target.value = "";
-          return;
-        }
-
-        dados = {
-          ...dados,
-          ...importado,
-
-          concursos: Array.isArray(importado.concursos)
-            ? importado.concursos
-            : dados.concursos,
-
-          questoes: Array.isArray(importado.questoes)
-            ? importado.questoes
-            : dados.questoes,
-
-          atividades: Array.isArray(importado.atividades)
-            ? importado.atividades
-            : dados.atividades,
-
-          flashcards: Array.isArray(importado.flashcards)
-            ? importado.flashcards
-            : dados.flashcards,
-
-          simulados: Array.isArray(importado.simulados)
-            ? importado.simulados
-            : dados.simulados,
-
-          respostas:
-            importado.respostas &&
-            typeof importado.respostas === "object"
-              ? importado.respostas
-              : {},
-
-          historico: {
-            questoes: 0,
-            acertos: 0,
-            segundosEstudados: 0,
-            ...(importado.historico || {})
-          }
-        };
-
-        filtrosQuestoesAtivos.concurso = "";
-        filtrosQuestoesAtivos.disciplina = "";
-
-        salvarDados();
-        atualizarAplicacao();
-
-        alert("Dados importados com sucesso.");
-      } catch (erro) {
-        console.error("Erro na importação:", erro);
-        alert("Não foi possível importar esse arquivo.");
-      }
-
-      evento.target.value = "";
-    };
-
-    leitor.onerror = () => {
-      alert("Erro ao ler o arquivo.");
-      evento.target.value = "";
-    };
-
-    leitor.readAsText(arquivo);
-  }
-
-  /* =========================================================
-     INICIALIZAÇÃO GERAL
-  ========================================================= */
-
-  function iniciarAplicacao() {
-    carregarDados();
-
-    configurarData();
-    configurarNavegacao();
-
-    configurarConcursos();
-    configurarQuestoes();
-    configurarSimulados();
-    configurarCronograma();
-    configurarFlashcards();
-    configurarImportacaoExportacao();
-
-    atualizarAplicacao();
-
-    console.log(
-      "Estudei Concurso iniciado.",
-      {
-        concursos: dados.concursos.length,
-        questoes: dados.questoes.length,
-        simulados: dados.simulados.length,
-        atividades: dados.atividades.length,
-        flashcards: dados.flashcards.length
-      }
-    );
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener(
-      "DOMContentLoaded",
-      iniciarAplicacao
-    );
-  } else {
-    iniciarAplicacao();
-  }
-
-})();
+          if (atividade) {
+            atividade.co
