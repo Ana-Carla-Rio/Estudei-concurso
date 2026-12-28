@@ -1,1 +1,291 @@
 
+/* =========================================================
+   ESTUDEI CONCURSO
+   RESPONSIVIDADE COMPLEMENTAR
+   Desktop, tablet e celular
+========================================================= */
+
+/* Evita estouro horizontal */
+html {
+  width: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  width: 100%;
+  min-width: 320px;
+  overflow-x: hidden;
+}
+
+img,
+svg {
+  max-width: 100%;
+}
+
+/* Conteúdo principal */
+.gmail-main,
+.gmail-sheet,
+.page-section {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.gmail-sheet {
+  overflow-wrap: break-word;
+}
+
+/* Campos e textos longos */
+input,
+select,
+textarea {
+  max-width: 100%;
+}
+
+pre,
+code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Tabelas */
+table {
+  width: 100%;
+  max-width: 100%;
+  border-collapse: collapse;
+}
+
+.table-responsive,
+.tabela-container {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Botões */
+button,
+.btn-primary,
+.btn-secondary,
+.tool-btn {
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
+/* =========================================================
+   TABLET
+========================================================= */
+
+@media (max-width: 900px) {
+
+  .gmail-shell {
+    width: 100%;
+  }
+
+  .gmail-main {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .gmail-sheet {
+    width: 100%;
+  }
+
+  .dashboard-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .questoes-filtros {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cards-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .acoes-linha {
+    flex-wrap: wrap;
+  }
+
+  .form-group {
+    min-width: 0;
+  }
+
+}
+
+/* =========================================================
+   CELULAR
+========================================================= */
+
+@media (max-width: 600px) {
+
+  .gmail-topbar {
+    width: 100%;
+    gap: 6px;
+  }
+
+  .gmail-brand {
+    width: 125px;
+    flex-shrink: 1;
+  }
+
+  .gmail-search {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .gmail-main {
+    padding: 0 8px 16px;
+  }
+
+  .gmail-sheet {
+    padding: 16px 12px;
+  }
+
+  .dashboard-pagina {
+    padding-bottom: 15px;
+  }
+
+  .dashboard-stats,
+  .cards-grid,
+  .questoes-filtros,
+  .questoes-resumo {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-stat-card {
+    min-height: auto;
+  }
+
+  .dashboard-card-top {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .dashboard-note {
+    gap: 10px;
+  }
+
+  .card {
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+
+  .acoes-linha {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .acoes-linha button,
+  .acoes-linha .btn-primary,
+  .acoes-linha .btn-secondary {
+    width: 100%;
+  }
+
+  .form-group {
+    width: 100%;
+  }
+
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .questao-card {
+    width: 100%;
+  }
+
+  .questao-enunciado {
+    overflow-wrap: anywhere;
+  }
+
+  .alternativa-btn {
+    width: 100%;
+    text-align: left;
+  }
+
+  .toast {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    max-width: none;
+  }
+
+}
+
+/* =========================================================
+   CELULARES PEQUENOS
+========================================================= */
+
+@media (max-width: 380px) {
+
+  .gmail-topbar {
+    gap: 4px;
+    padding: 0 6px;
+  }
+
+  .icon-btn {
+    width: 34px;
+    height: 38px;
+    font-size: 11px;
+  }
+
+  .gmail-brand {
+    width: 105px;
+    height: 36px;
+  }
+
+  .gmail-search {
+    font-size: 10px;
+    padding: 0 7px;
+  }
+
+  .gmail-sheet {
+    padding: 13px 9px;
+  }
+
+  .dashboard-header h2 {
+    font-size: 21px;
+  }
+
+  .dashboard-stat-card {
+    padding: 13px;
+  }
+
+  .btn-primary,
+  .btn-secondary {
+    width: 100%;
+  }
+
+}
+
+/* =========================================================
+   ACESSIBILIDADE E TOQUE
+========================================================= */
+
+@media (hover: none) {
+
+  .card:hover,
+  .dashboard-stat-card:hover,
+  .gmail-tab:hover {
+    transform: none;
+    box-shadow: none;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+}
+
