@@ -112,17 +112,24 @@
     }
   ];
 
+  // Valida os identificadores para evitar concursos duplicados.
   const ids = new Set();
 
   CONCURSOS_ALVO.forEach((concurso) => {
     if (!concurso.id || ids.has(concurso.id)) {
       throw new Error(
-        "Identificador de concurso ausente ou duplicado: " + concurso.id
+        "Identificador de concurso ausente ou duplicado: " +
+        concurso.id
       );
     }
 
     ids.add(concurso.id);
   });
 
+  // Disponibiliza os dados para os módulos do sistema.
   window.CONCURSOS_ALVO = CONCURSOS_ALVO;
+
+  // Nome esperado pelo app.js.
+  window.ConcursosIniciais = CONCURSOS_ALVO;
+
 })();
