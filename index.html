@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -8,7 +9,6 @@
 
   <title>Estudei Concurso - Painel de Estudos</title>
 
-  <!-- Estilos -->
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/responsive.css">
@@ -16,9 +16,7 @@
 
 <body>
 
-  <!-- Cabeçalho -->
   <header class="gmail-topbar">
-
     <button
       type="button"
       class="icon-btn"
@@ -40,13 +38,10 @@
     >
 
     <span class="today-date" id="currentDate"></span>
-
   </header>
 
-  <!-- Estrutura principal -->
   <div class="gmail-shell">
 
-    <!-- Menu lateral -->
     <aside class="gmail-sidebar" id="gmailSidebar">
 
       <button type="button" class="gmail-compose" id="acaoPrincipal">
@@ -55,12 +50,8 @@
 
       <nav class="gmail-nav" aria-label="Seções do painel">
 
-        <button
-          type="button"
-          class="gmail-tab active"
-          data-section="dashboard"
-          aria-current="page"
-        >
+        <button type="button" class="gmail-tab active"
+          data-section="dashboard" aria-current="page">
           <span class="tab-label">Visão geral</span>
         </button>
 
@@ -94,7 +85,6 @@
 
       </nav>
 
-      <!-- Ferramentas -->
       <div class="sidebar-tools">
 
         <button type="button" class="tool-btn" id="btn-export-data">
@@ -103,7 +93,6 @@
 
         <label class="tool-btn" for="input-import-data">
           Importar
-
           <input
             type="file"
             id="input-import-data"
@@ -116,9 +105,7 @@
 
     </aside>
 
-    <!-- Conteúdo -->
     <main class="gmail-main">
-
       <div class="gmail-sheet">
 
         <section class="page-section active" id="dashboard">
@@ -154,12 +141,10 @@
         </section>
 
       </div>
-
     </main>
 
   </div>
 
-  <!-- Notificações -->
   <div
     id="toast"
     class="toast"
@@ -168,9 +153,7 @@
     hidden
   ></div>
 
-  <!-- Aplicação principal -->
-  <script src="app.js"></script>
-<!-- 1. Dados -->
+  <!-- 1. Dados -->
   <script src="data/concursos.js"></script>
   <script src="data/questoes.js"></script>
   <script src="data/flashcards.js"></script>
@@ -187,5 +170,6 @@
 
   <!-- 3. Aplicação principal -->
   <script src="app.js"></script>
+
 </body>
 </html>
