@@ -73,6 +73,7 @@
     dados.atividades = normalizarArray(dados.atividades);
     dados.flashcards = normalizarArray(dados.flashcards);
     dados.simulados = normalizarArray(dados.simulados);
+
     dados.respostas =
       dados.respostas && typeof dados.respostas === "object"
         ? dados.respostas
@@ -418,7 +419,12 @@
     };
 
     if (window.ModuloConcursos?.adicionar) {
-      ModuloConcursos.adicionar(dados, novo);
+      const adicionado = ModuloConcursos.adicionar(dados, novo);
+
+      if (!adicionado) {
+        alert("Este concurso já está cadastrado.");
+        return;
+      }
     } else {
       dados.concursos.push(novo);
     }
@@ -753,17 +759,17 @@
       }
 
       if (evento.target.closest("#virarFlashcard")) {
-        window.ModuloFlashcards?.virar?.();
+        window.ModuloFlashcards?.virar?.(dados.flashcards);
         return;
       }
 
       if (evento.target.closest("#flashcardAnterior")) {
-        window.ModuloFlashcards?.navegar?.(-1);
+        window.ModuloFlashcards?.navegar?.(-1, dados.flashcards);
         return;
       }
 
       if (evento.target.closest("#flashcardProximo")) {
-        window.ModuloFlashcards?.navegar?.(1);
+        window.ModuloFlashcards?.navegar?.(1, dados.flashcards);
       }
     });
   }
