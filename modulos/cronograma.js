@@ -1,15 +1,24 @@
-
 /* =========================================================
    ESTUDEI CONCURSO
-   MÓDULO: CRONOGRAMA DE ESTUDOS
+   MÓDULO: PLANEJADOR SEMANAL
 ========================================================= */
 
 window.ModuloCronograma = (() => {
   "use strict";
 
-  /* =========================================================
-     UTILITÁRIOS
-  ========================================================= */
+  let semanaAtual = inicioDaSemana(new Date());
+  let containerAtual = null;
+
+  const DIAS = [
+    "Segunda", "Terça", "Quarta", "Quinta",
+    "Sexta", "Sábado", "Domingo"
+  ];
+
+  const MESES = [
+    "janeiro", "fevereiro", "março", "abril",
+    "maio", "junho", "julho", "agosto",
+    "setembro", "outubro", "novembro", "dezembro"
+  ];
 
   function escaparHTML(valor) {
     return String(valor ?? "").replace(/[&<>"']/g, caractere => ({
@@ -21,277 +30,606 @@ window.ModuloCronograma = (() => {
     })[caractere]);
   }
 
-  function obterContainer() {
-    return document.getElementById("cronogramaContainer");
-  }
-
-  function formatarData(data) {
-    if (!data) return "Data não definida";
-
-    // Evita deslocamento de data causado pelo fuso horário.
-    const partes = String(data).split("-");
-
-    if (partes.length === 3) {
-      return `${partes[2]}/${partes[1]}/${partes[0]}`;
-    }
-
-    return escaparHTML(data);
-  }
-
-  function normalizarData(data) {
-    if (!data) return "";
-
-    const valor = String(data).trim();
-
-    if (/^\d{4}-\d{2}-\d{2}$/.test(valor)) {
-      return valor;
-    }
-
-    const brasileira = valor.match(
-      /^(\d{2})\/(\d{2})\/(\d{4})$/
+  function dataLocal(valor) {
+    const data = new Date(valor);
+    return new Date(
+      data.getFullYear(),
+      data.getMonth(),
+      data.getDate()
     );
-
-    if (brasileira) {
-      return `${brasileira[3]}-${brasileira[2]}-${brasileira[1]}`;
-    }
-
-    return "";
   }
 
-  function obterDataHoje() {
-    const hoje = new Date();
+  function dataISO(valor) {
+    const data = dataLocal(valor);
 
-    const ano = hoje.getFullYear();
-    const mes = String(hoje.getMonth() + 1).padStart(2, "0");
-    const dia = String(hoje.getDate()).padStart(2, "0");
+    const ano = data.getFullYear();
+    const mes = String(data.getMonth() + 1).padStart(2, "0");
+    const dia = String(data.getDate()).padStart(2, "0");
 
     return `${ano}-${mes}-${dia}`;
   }
 
-  function compararAtividades(a, b) {
-    const dataA = a.data || "9999-12-31";
-    const dataB = b.data || "9999-12-31";
+  function inicioDaSemana(valor) {
+    const data = dataLocal(valor);
+    const dia = data.getDay();
 
-    if (dataA !== dataB) {
-      return dataA.localeCompare(dataB);
-    }
+    data.setDate(data.getDate() + (dia === 0 ? -6 : 1 - dia));
 
-    return String(a.horario || "").localeCompare(
-      String(b.horario || "")
+    return data;
+  }
+
+  function somarDias(data, quantidade) {
+    const novaData = new Date(data);
+    novaData.setDate(novaData.getDate() + quantidade);
+    return novaData;
+  }
+
+  function formatarData(valor, opcoes = {}) {
+    return new Intl.DateTimeFormat("pt-BR", opcoes)
+      .format(dataLocal(valor));
+  }
+
+  function emitirEvento(nome, detalhe = {}) {
+    containerAtual?.dispatchEvent(
+      new CustomEvent(`cronograma:${nome}`, {
+        bubbles: true,
+        detail: detalhe
+      })
     );
   }
 
-  /* =========================================================
-     RENDERIZAÇÃO
-  ========================================================= */
+  function obterIntervaloSemana() {
+    const inicio = semanaAtual;
+    const fim = somarDias(inicio, 6);
+
+    if (inicio.getMonth() === fim.getMonth()) {
+      return `${inicio.getDate()} a ${fim.getDate()} de ${MESES[fim.getMonth()]} de ${fim.getFullYear()}`;
+    }
+
+    return `${formatarData(inicio, { day: "2-digit", month: "short" })} a ${formatarData(fim, { day: "2-digit", month: "short", year: "numeric" })}`;
+  }
 
   function renderizar(atividades = []) {
-    const container = obterContainer();
+    const container = document.getElementById("cronogramaContainer");
 
     if (!container) return;
 
-    const lista = Array.isArray(atividades)
-      ? [...atividades].sort(compararAtividades)
-      : [];
+    containerAtual = container;
 
-    const concluidas = lista.filter(
+    const lista = Array.isArray(atividades) ? atividades : [];
+
+    // Disponibiliza os dados para edição e filtros.
+    window.__cronogramaAtividades = lista;
+
+    const inicio = dataISO(semanaAtual);
+    const fim = dataISO(somarDias(semanaAtual, 6));
+    const hoje = dataISO(new Date());
+
+    const atividadesSemana = lista.filter(atividade =>
+      atividade.data &&
+      atividade.data >= inicio &&
+      atividade.data <= fim
+    );
+
+    const concluidas = atividadesSemana.filter(
       atividade => atividade.concluida
     ).length;
 
-    const pendentes = lista.length - concluidas;
+    const pendentes = atividadesSemana.length - concluidas;
 
-    const percentual = lista.length
-      ? Math.round((concluidas / lista.length) * 100)
+    const minutos = atividadesSemana.reduce(
+      (total, atividade) => total + (Number(atividade.duracao) || 0),
+      0
+    );
+
+    const percentual = atividadesSemana.length
+      ? Math.round((concluidas / atividadesSemana.length) * 100)
       : 0;
 
-    const hoje = obterDataHoje();
+    const concursos = [...new Set(
+      lista.map(a => a.concurso).filter(Boolean)
+    )];
 
-    const atividadesHtml = lista.length
-      ? lista.map(atividade => {
-          const id = escaparHTML(atividade.id);
-          const titulo = escaparHTML(
-            atividade.titulo || "Atividade sem título"
-          );
-          const disciplina = escaparHTML(
-            atividade.disciplina || "Disciplina não informada"
-          );
-          const data = escaparHTML(
-            formatarData(atividade.data)
-          );
-          const horario = escaparHTML(
-            atividade.horario || "Horário não definido"
-          );
+    const disciplinas = [...new Set(
+      lista.map(a => a.disciplina).filter(Boolean)
+    )];
 
-          const concluida = Boolean(atividade.concluida);
-          const atrasada =
-            !concluida &&
-            atividade.data &&
-            atividade.data < hoje;
+    const diasHTML = DIAS.map((nome, indice) => {
+      const data = dataISO(somarDias(semanaAtual, indice));
 
-          const status = concluida
-            ? "Concluída"
-            : atrasada
-              ? "Pendente — atrasada"
-              : "Pendente";
+      const tarefas = atividadesSemana
+        .filter(atividade => atividade.data === data)
+        .sort((a, b) =>
+          String(a.horario || "").localeCompare(
+            String(b.horario || "")
+          )
+        );
 
-          return `
-            <article
-              class="card cronograma-card ${concluida ? "atividade-concluida" : ""}"
-              data-id="${id}"
-            >
+      const cards = tarefas.length
+        ? tarefas.map(atividade => {
+            const id = escaparHTML(atividade.id);
+            const concluida = Boolean(atividade.concluida);
+            const atrasada = !concluida && atividade.data < hoje;
 
-              <div class="cronograma-card-conteudo">
+            const status = concluida
+              ? "concluida"
+              : atrasada
+                ? "atrasada"
+                : "pendente";
 
-                <div class="cronograma-card-principal">
+            const textoStatus = concluida
+              ? "Concluída"
+              : atrasada
+                ? "Atrasada"
+                : "Pendente";
 
-                  <span class="cronograma-disciplina">
-                    ${disciplina}
+            return `
+              <article
+                class="plan-card ${concluida ? "is-done" : ""}"
+                data-atividade-id="${id}"
+              >
+                <div class="plan-card-top">
+                  <span class="plan-time">
+                    ${escaparHTML(atividade.horario || "Sem horário")}
                   </span>
 
-                  <h3>${titulo}</h3>
-
-                  <div class="cronograma-detalhes">
-                    <span>
-                      <strong>Data:</strong> ${data}
-                    </span>
-
-                    <span>
-                      <strong>Horário:</strong> ${horario}
-                    </span>
-                  </div>
-
-                  <span class="cronograma-status ${concluida ? "status-concluida" : atrasada ? "status-atrasada" : "status-pendente"}">
-                    ${status}
+                  <span class="plan-status ${status}">
+                    ${textoStatus}
                   </span>
-
                 </div>
 
-                <div class="cronograma-acoes">
+                <h4>${escaparHTML(atividade.titulo || "Estudo")}</h4>
 
+                <p class="plan-subject">
+                  ${escaparHTML(atividade.disciplina || "Sem disciplina")}
+                </p>
+
+                ${atividade.concurso ? `
+                  <p class="plan-contest">
+                    ${escaparHTML(atividade.concurso)}
+                  </p>
+                ` : ""}
+
+                ${atividade.duracao ? `
+                  <span class="plan-duration">
+                    ${Number(atividade.duracao)} minutos
+                  </span>
+                ` : ""}
+
+                <div class="plan-card-actions">
                   <button
                     type="button"
-                    class="btn-cronograma-concluir"
-                    data-concluir-atividade="${id}"
+                    data-plan-action="toggle"
+                    data-id="${id}"
                   >
                     ${concluida ? "Reabrir" : "Concluir"}
                   </button>
 
                   <button
                     type="button"
-                    class="btn-cronograma-remover"
-                    data-remover-atividade="${id}"
+                    data-plan-action="edit"
+                    data-id="${id}"
                   >
-                    Remover
+                    Editar
                   </button>
 
+                  <button
+                    type="button"
+                    data-plan-action="delete"
+                    data-id="${id}"
+                  >
+                    Excluir
+                  </button>
                 </div>
+              </article>
+            `;
+          }).join("")
+        : `<div class="plan-empty-day">Sem atividades</div>`;
 
-              </div>
+      return `
+        <section class="plan-day ${data === hoje ? "is-today" : ""}">
+          <header class="plan-day-header">
+            <span>${nome}</span>
+            <strong>${formatarData(data, { day: "2-digit" })}</strong>
+          </header>
 
-            </article>
-          `;
-        }).join("")
-      : `
-        <div class="cronograma-vazio">
-          <h3>Nenhuma atividade cadastrada</h3>
+          <div class="plan-day-content">
+            ${cards}
+          </div>
 
-          <p>
-            Adicione suas tarefas para organizar
-            sua rotina de estudos.
-          </p>
-        </div>
+          <button
+            type="button"
+            class="plan-add-day"
+            data-plan-action="new"
+            data-date="${data}"
+          >
+            + Adicionar
+          </button>
+        </section>
       `;
+    }).join("");
 
     container.innerHTML = `
       <section class="cronograma-pagina">
 
-        <header class="cronograma-header">
-
+        <header class="plan-header">
           <div>
-            <span class="cronograma-eyebrow">
-              ORGANIZAÇÃO E ROTINA
-            </span>
-
+            <span class="plan-eyebrow">ORGANIZAÇÃO E ROTINA</span>
             <h2>Meu cronograma</h2>
-
             <p>
-              Organize suas atividades e acompanhe
-              o andamento dos seus estudos.
+              Planeje sua semana, distribua as matérias
+              e acompanhe seu ritmo de estudos.
             </p>
           </div>
 
           <button
             type="button"
-            class="btn-primary"
-            id="addAtividade"
+            class="plan-primary"
+            data-plan-action="new"
           >
             + Nova atividade
           </button>
-
         </header>
 
-        <section class="cronograma-resumo">
-
-          <article class="cronograma-indicador">
-            <span>Total de atividades</span>
-            <strong>${lista.length}</strong>
+        <section class="plan-summary">
+          <article class="plan-stat">
+            <span>Atividades da semana</span>
+            <strong>${atividadesSemana.length}</strong>
           </article>
 
-          <article class="cronograma-indicador">
-            <span>Pendentes</span>
-            <strong>${pendentes}</strong>
-          </article>
-
-          <article class="cronograma-indicador">
+          <article class="plan-stat">
             <span>Concluídas</span>
             <strong>${concluidas}</strong>
           </article>
 
-          <article class="cronograma-indicador">
-            <span>Conclusão</span>
-            <strong>${percentual}%</strong>
+          <article class="plan-stat">
+            <span>Pendentes</span>
+            <strong>${pendentes}</strong>
           </article>
 
+          <article class="plan-stat">
+            <span>Tempo planejado</span>
+            <strong>
+              ${Math.floor(minutos / 60)}h${String(minutos % 60).padStart(2, "0")}
+            </strong>
+          </article>
         </section>
 
-        <section class="cronograma-progresso">
-
-          <div class="cronograma-progresso-texto">
-            <strong>Progresso das atividades</strong>
-            <span>${concluidas} de ${lista.length} concluídas</span>
+        <section class="plan-progress">
+          <div class="plan-progress-info">
+            <strong>Progresso semanal</strong>
+            <span>
+              ${percentual}% concluído ·
+              ${concluidas} de ${atividadesSemana.length} atividades
+            </span>
           </div>
 
-          <div
-            class="cronograma-barra"
-            role="progressbar"
-            aria-valuenow="${percentual}"
-            aria-valuemin="0"
-            aria-valuemax="100"
-            aria-label="Progresso das atividades"
-          >
+          <div class="plan-progress-track">
             <span style="width: ${percentual}%"></span>
           </div>
-
         </section>
 
-        <section class="cronograma-lista">
+        <section class="plan-calendar">
 
-          <div class="cronograma-lista-header">
-            <h3>Atividades programadas</h3>
-            <span>${lista.length} registros</span>
+          <div class="plan-calendar-toolbar">
+            <div class="plan-week-title">
+              <h3>${obterIntervaloSemana()}</h3>
+              <span>Visão semanal</span>
+            </div>
+
+            <div class="plan-week-actions">
+              <button
+                type="button"
+                data-plan-action="previous"
+                aria-label="Semana anterior"
+              >‹</button>
+
+              <button
+                type="button"
+                data-plan-action="today"
+              >Hoje</button>
+
+              <button
+                type="button"
+                data-plan-action="next"
+                aria-label="Próxima semana"
+              >›</button>
+            </div>
           </div>
 
-          ${atividadesHtml}
+          <div class="plan-filters">
+            <label>
+              Concurso
+              <select id="planFilterContest">
+                <option value="">Todos os concursos</option>
+                ${concursos.map(concurso => `
+                  <option value="${escaparHTML(concurso)}">
+                    ${escaparHTML(concurso)}
+                  </option>
+                `).join("")}
+              </select>
+            </label>
+
+            <label>
+              Disciplina
+              <select id="planFilterSubject">
+                <option value="">Todas as disciplinas</option>
+                ${disciplinas.map(disciplina => `
+                  <option value="${escaparHTML(disciplina)}">
+                    ${escaparHTML(disciplina)}
+                  </option>
+                `).join("")}
+              </select>
+            </label>
+          </div>
+
+          <div class="plan-week-grid">
+            ${diasHTML}
+          </div>
 
         </section>
+
+        <div class="plan-modal" id="planModal" hidden>
+          <div
+            class="plan-modal-backdrop"
+            data-plan-action="close"
+          ></div>
+
+          <section
+            class="plan-modal-panel"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="planModalTitle"
+          >
+            <header>
+              <div>
+                <span class="plan-eyebrow">PLANEJAMENTO</span>
+                <h3 id="planModalTitle">Nova atividade</h3>
+              </div>
+
+              <button
+                type="button"
+                data-plan-action="close"
+                aria-label="Fechar"
+              >×</button>
+            </header>
+
+            <form id="planActivityForm">
+              <input type="hidden" name="id">
+
+              <label class="plan-field">
+                O que você vai estudar?
+                <input
+                  name="titulo"
+                  required
+                  maxlength="120"
+                  placeholder="Ex.: Revisar atos administrativos"
+                >
+              </label>
+
+              <div class="plan-form-row">
+                <label class="plan-field">
+                  Concurso
+                  <input
+                    name="concurso"
+                    list="planContestOptions"
+                    placeholder="Selecione ou digite"
+                  >
+                </label>
+
+                <datalist id="planContestOptions">
+                  ${concursos.map(c => `
+                    <option value="${escaparHTML(c)}"></option>
+                  `).join("")}
+                </datalist>
+
+                <label class="plan-field">
+                  Disciplina
+                  <input
+                    name="disciplina"
+                    list="planSubjectOptions"
+                    placeholder="Ex.: Direito Administrativo"
+                  >
+                </label>
+
+                <datalist id="planSubjectOptions">
+                  ${disciplinas.map(d => `
+                    <option value="${escaparHTML(d)}"></option>
+                  `).join("")}
+                </datalist>
+              </div>
+
+              <div class="plan-form-row plan-form-row-three">
+                <label class="plan-field">
+                  Data
+                  <input
+                    name="data"
+                    type="date"
+                    required
+                    value="${hoje}"
+                  >
+                </label>
+
+                <label class="plan-field">
+                  Horário
+                  <input name="horario" type="time">
+                </label>
+
+                <label class="plan-field">
+                  Duração (min)
+                  <input
+                    name="duracao"
+                    type="number"
+                    min="5"
+                    step="5"
+                    placeholder="60"
+                  >
+                </label>
+              </div>
+
+              <label class="plan-field">
+                Observações
+                <textarea
+                  name="observacoes"
+                  rows="3"
+                  maxlength="500"
+                  placeholder="Tópicos, páginas ou metas desta sessão..."
+                ></textarea>
+              </label>
+
+              <footer>
+                <button
+                  type="button"
+                  class="plan-secondary"
+                  data-plan-action="close"
+                >
+                  Cancelar
+                </button>
+
+                <button type="submit" class="plan-primary">
+                  Salvar atividade
+                </button>
+              </footer>
+            </form>
+          </section>
+        </div>
 
       </section>
     `;
+
+    configurarEventos(container);
+    aplicarFiltros();
   }
 
-  /* =========================================================
-     ADICIONAR ATIVIDADE
-  ========================================================= */
+  function configurarEventos(container) {
+    if (container.dataset.planEvents === "1") return;
+
+    container.dataset.planEvents = "1";
+
+    container.addEventListener("click", evento => {
+      const botao = evento.target.closest("[data-plan-action]");
+      if (!botao) return;
+
+      const acao = botao.dataset.planAction;
+      const id = botao.dataset.id;
+
+      if (acao === "previous") {
+        semanaAtual = somarDias(semanaAtual, -7);
+        emitirEvento("refresh");
+      }
+
+      if (acao === "next") {
+        semanaAtual = somarDias(semanaAtual, 7);
+        emitirEvento("refresh");
+      }
+
+      if (acao === "today") {
+        semanaAtual = inicioDaSemana(new Date());
+        emitirEvento("refresh");
+      }
+
+      if (acao === "new") {
+        abrirFormulario(botao.dataset.date || "");
+      }
+
+      if (acao === "close") {
+        fecharFormulario();
+      }
+
+      if (acao === "toggle") {
+        emitirEvento("toggle", { id });
+      }
+
+      if (acao === "edit") {
+        const atividade = window.__cronogramaAtividades?.find(
+          item => String(item.id) === String(id)
+        );
+
+        if (atividade) abrirFormulario("", atividade);
+      }
+
+      if (acao === "delete") {
+        emitirEvento("delete", { id });
+      }
+    });
+
+    container.addEventListener("submit", evento => {
+      if (evento.target.id !== "planActivityForm") return;
+
+      evento.preventDefault();
+
+      const formulario = evento.target;
+      const formularioDados = Object.fromEntries(
+        new FormData(formulario).entries()
+      );
+
+      formularioDados.duracao = Number(formularioDados.duracao) || 0;
+
+      emitirEvento("save", formularioDados);
+      fecharFormulario();
+    });
+
+    container.addEventListener("change", evento => {
+      if (
+        evento.target.id === "planFilterContest" ||
+        evento.target.id === "planFilterSubject"
+      ) {
+        aplicarFiltros();
+      }
+    });
+  }
+
+  function abrirFormulario(data = "", atividade = null) {
+    const modal = containerAtual?.querySelector("#planModal");
+    const formulario = containerAtual?.querySelector("#planActivityForm");
+
+    if (!modal || !formulario) return;
+
+    formulario.reset();
+
+    formulario.elements.id.value = atividade?.id || "";
+    formulario.elements.titulo.value = atividade?.titulo || "";
+    formulario.elements.concurso.value = atividade?.concurso || "";
+    formulario.elements.disciplina.value = atividade?.disciplina || "";
+    formulario.elements.data.value =
+      atividade?.data || data || dataISO(new Date());
+    formulario.elements.horario.value = atividade?.horario || "";
+    formulario.elements.duracao.value = atividade?.duracao || "";
+    formulario.elements.observacoes.value = atividade?.observacoes || "";
+
+    containerAtual.querySelector("#planModalTitle").textContent =
+      atividade ? "Editar atividade" : "Nova atividade";
+
+    modal.hidden = false;
+    formulario.elements.titulo.focus();
+  }
+
+  function fecharFormulario() {
+    const modal = containerAtual?.querySelector("#planModal");
+    if (modal) modal.hidden = true;
+  }
+
+  function aplicarFiltros() {
+    if (!containerAtual) return;
+
+    const concurso =
+      containerAtual.querySelector("#planFilterContest")?.value || "";
+
+    const disciplina =
+      containerAtual.querySelector("#planFilterSubject")?.value || "";
+
+    containerAtual.querySelectorAll(".plan-card").forEach(card => {
+      const atividade = window.__cronogramaAtividades?.find(
+        item => String(item.id) === String(card.dataset.atividadeId)
+      );
+
+      const visivel = atividade &&
+        (!concurso || atividade.concurso === concurso) &&
+        (!disciplina || atividade.disciplina === disciplina);
+
+      card.hidden = !visivel;
+    });
+  }
 
   function adicionar(dados, novaAtividade) {
     if (!dados || !novaAtividade) return false;
@@ -300,27 +638,16 @@ window.ModuloCronograma = (() => {
       dados.atividades = [];
     }
 
-    const titulo = String(
-      novaAtividade.titulo || ""
-    ).trim();
+    const titulo = String(novaAtividade.titulo || "").trim();
 
-    if (!titulo) return false;
+    if (!titulo || !novaAtividade.data) return false;
 
-    const id = novaAtividade.id || (
-      `atividade-${Date.now()}-${Math.random()
-        .toString(36)
-        .slice(2, 8)}`
-    );
+    const id = novaAtividade.id ||
+      `atividade-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
-    const existe = dados.atividades.some(
+    if (dados.atividades.some(
       atividade => String(atividade.id) === String(id)
-    );
-
-    if (existe) return false;
-
-    const data = normalizarData(novaAtividade.data);
-
-    if (novaAtividade.data && !data) {
+    )) {
       return false;
     }
 
@@ -328,68 +655,40 @@ window.ModuloCronograma = (() => {
       ...novaAtividade,
       id,
       titulo,
-      disciplina: String(
-        novaAtividade.disciplina || ""
-      ).trim(),
-      data,
-      horario: String(
-        novaAtividade.horario || ""
-      ).trim(),
+      concurso: String(novaAtividade.concurso || "").trim(),
+      disciplina: String(novaAtividade.disciplina || "").trim(),
+      data: String(novaAtividade.data),
+      horario: String(novaAtividade.horario || ""),
+      duracao: Number(novaAtividade.duracao) || 0,
+      observacoes: String(novaAtividade.observacoes || "").trim(),
       concluida: Boolean(novaAtividade.concluida)
     });
 
     return true;
   }
 
-  /* =========================================================
-     CONCLUIR OU REABRIR ATIVIDADE
-  ========================================================= */
-
   function concluir(dados, id) {
-    if (
-      !dados ||
-      !Array.isArray(dados.atividades) ||
-      id === undefined
-    ) {
-      return false;
-    }
-
-    const atividade = dados.atividades.find(
+    const atividade = dados?.atividades?.find(
       item => String(item.id) === String(id)
     );
 
     if (!atividade) return false;
 
     atividade.concluida = !atividade.concluida;
-
     return true;
   }
 
-  /* =========================================================
-     REMOVER ATIVIDADE
-  ========================================================= */
-
   function remover(dados, id) {
-    if (
-      !dados ||
-      !Array.isArray(dados.atividades) ||
-      id === undefined
-    ) {
-      return false;
-    }
+    if (!Array.isArray(dados?.atividades)) return false;
 
-    const tamanhoInicial = dados.atividades.length;
+    const quantidadeInicial = dados.atividades.length;
 
     dados.atividades = dados.atividades.filter(
       atividade => String(atividade.id) !== String(id)
     );
 
-    return dados.atividades.length < tamanhoInicial;
+    return dados.atividades.length < quantidadeInicial;
   }
-
-  /* =========================================================
-     API PÚBLICA
-  ========================================================= */
 
   return {
     renderizar,
@@ -397,6 +696,4 @@ window.ModuloCronograma = (() => {
     concluir,
     remover
   };
-
 })();
-
