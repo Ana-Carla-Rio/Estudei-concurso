@@ -1,6 +1,12 @@
 /* =========================================================
    ESTUDEI CONCURSO
-   APLICAÇÃO PRINCIPAL
+   Hub por concurso -> disciplinas -> materiais e questões
+   - Preserva estudei_concurso_v1 sem perda de dados
+   - Diferencia abas da CETESB pelo cargo
+   - Paleta pastel sem azul/lavanda
+   - Origem de outras provas (DATAPREV / Avalia) isolada
+   - Histórico fiel ao total real (legado apenas quando sem respostas)
+   - Disciplinas derivadas quando CETESB/TRT-4 estiverem sem grade
 ========================================================= */
 
 (() => {
@@ -8,328 +14,496 @@
 
   const CHAVE_DADOS = "estudei_concurso_v1";
 
-  let dados = {};
-  let timerInicializado = false;
+  const PALETA_PASTEL = [
+    "#fce8e6",
+    "#e6f4ea",
+    "#fef7e0",
+    "#f5ebe0",
+    "#eef0ea"
+  ];
 
-  const filtrosQuestoesAtivos = {
-    concurso: "",
-    disciplina: ""
+  const ALIASES_DISCIPLINA = {
+    "direito administrativo": "direito_administrativo",
+    "legislacao direito administrativo": "direito_administrativo",
+    "direito constitucional": "direito_constitucional",
+    "lingua portuguesa": "lingua_portuguesa",
+    "portugues": "lingua_portuguesa",
+    "raciocinio logico": "raciocinio_logico",
+    "raciocinio logico matematico": "raciocinio_logico",
+    "matematica e raciocinio logico": "raciocinio_logico",
+    "governanca de ti": "governanca_ti",
+    "governanca de ti e controles": "governanca_ti",
+    "legislacao lgpd": "legislacao_lgpd_licitacoes",
+    "legislacao licitacoes": "legislacao_lgpd_licitacoes",
+    "legislacao lgpd e licitacoes": "legislacao_lgpd_licitacoes",
+    "legislacao do sus": "legislacao_sus",
+    "sus": "legislacao_sus",
+    "banco de dados e sql": "banco_dados_sql",
+    "banco de dados": "banco_dados_sql",
+    "seguranca da informacao": "seguranca_informacao",
+    "engenharia de software": "engenharia_software",
+    "cloud e arquitetura": "cloud_arquitetura",
+    "apis e integracao": "apis_integracao",
+    "gestao de pessoas": "gestao_pessoas",
+    "gestao de projetos": "gestao_projetos",
+    "gestao de processos": "gestao_processos",
+    "comunicacao organizacional": "comunicacao_organizacional",
+    "redacao oficial": "redacao_oficial",
+    "legislacao previdenciaria": "legislacao_previdenciaria",
+    "pratica do cargo 402": "pratica_cargo_402"
   };
 
-  /* =========================================================
-     UTILITÁRIOS
-  ========================================================= */
+  const concursosSeed = Array.isArray(window.ConcursosIniciais)
+    ? window.ConcursosIniciais
+    : Array.isArray(window.CONCURSOS_ALVO)
+      ? window.CONCURSOS_ALVO
+      : [];
 
-  function elemento(id) {
+  const questoesSeed = Array.isArray(window.BANCO_QUESTOES)
+    ? window.BANCO_QUESTOES
+    : [];
+
+  let dados = {
+    concursos: [],
+    questoes: [],
+    atividades: [],
+    flashcards: [],
+    simulados: [],
+    materiais: [],
+    respostas: {},
+    historico: {
+      questoes: 0,
+      acertos: 0,
+      segundosEstudados: 0
+    },
+    historicoLegado: {
+      questoes: 0,
+      acertos: 0
+    },
+    concursoAtivo: "",
+    disciplinaAtiva: "",
+    escopoQuestoes: "vinculadas",
+    busca: ""
+  };
+
+  function $(id) {
     return document.getElementById(id);
   }
 
-  function moduloDisponivel(nome) {
-    return Boolean(window[nome]);
+  function esc(valor) {
+    return String(valor ?? "").replace(/[&<>"']/g, ch => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    }[ch]));
   }
 
-  function gerarId(prefixo) {
-    return `${prefixo}-${Date.now()}-${Math.random()
-      .toString(36)
-      .slice(2, 8)}`;
+  function ehObjetoPlano(v) {
+    return Boolean(v) && typeof v === "object" && !Array.isArray(v);
   }
 
-  function escaparTexto(texto) {
-    return String(texto ?? "").trim();
+  function normalizarArray(v) {
+    return Array.isArray(v) ? v : [];
   }
 
-  function ehObjetoPlano(valor) {
-    return Boolean(valor) && typeof valor === "object" && !Array.isArray(valor);
+  function limparTextoDisciplina(nome) {
+    return String(nome || "Geral")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/&/g, " e ")
+      .replace(/[()[\]/.,:-]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
   }
 
-  function obterRotuloConcurso(concurso) {
-    const nome = concurso.nome || concurso.orgao || concurso.id;
-    const cargo = concurso.cargo || "";
+  function chaveDisciplinaFlexivel(nome) {
+    const limpo = limparTextoDisciplina(nome);
+    if (!limpo) return "geral";
+    if (ALIASES_DISCIPLINA[limpo]) return ALIASES_DISCIPLINA[limpo];
 
-    return cargo ? `${nome} — ${cargo}` : nome;
+    const semRuido = limpo
+      .replace(/\b(de|da|do|das|dos|e|em|para|no|na|nos|nas)\b/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+
+    return ALIASES_DISCIPLINA[semRuido] || semRuido || limpo;
   }
 
-  function normalizarArray(valor) {
-    return Array.isArray(valor) ? valor : [];
+  function combinarDisciplinaComMapa(mapa, nome, materiais = []) {
+    const rotulo = String(nome || "Geral").trim() || "Geral";
+    const chave = chaveDisciplinaFlexivel(rotulo);
+
+    let alvo = mapa.get(chave);
+    if (!alvo) {
+      alvo = {
+        nome: rotulo,
+        chave,
+        materiais: [],
+        vinculadas: [],
+        gerais: [],
+        externas: []
+      };
+      mapa.set(chave, alvo);
+    }
+
+    if (Array.isArray(materiais) && materiais.length) {
+      alvo.materiais.push(...materiais);
+    }
+
+    return alvo;
   }
 
-  /* =========================================================
-     ARMAZENAMENTO
-  ========================================================= */
+  function indiceCorreto(questao) {
+    const correta = questao?.correta;
+    if (typeof correta === "number" && Number.isInteger(correta)) {
+      return correta;
+    }
 
-  function carregarDados() {
-    let dadosCarregados = null;
+    const texto = String(correta ?? "").trim().toUpperCase();
+    if (/^[0-9]+$/.test(texto)) return Number(texto);
 
-    try {
-      if (window.StorageService?.carregar) {
-        dadosCarregados = window.StorageService.carregar();
+    return ["A", "B", "C", "D", "E"].indexOf(texto);
+  }
+
+  function obterAlternativas(questao) {
+    if (Array.isArray(questao?.alternativas)) return questao.alternativas;
+    if (Array.isArray(questao?.opcoes)) return questao.opcoes;
+    return [];
+  }
+
+  function refConcursoQuestao(questao) {
+    return String(
+      questao?.concurso ?? questao?.concursoId ?? questao?.edital ?? ""
+    ).trim();
+  }
+
+  function ehOrigemExterna(questao) {
+    if (refConcursoQuestao(questao)) return false;
+    const origem = String(questao?.concursoOrigem || "").trim().toLowerCase();
+    return Boolean(origem) && origem !== "banco geral";
+  }
+
+  function rotuloAbaConcurso(concurso, todosConcursos) {
+    const nomeBase = String(concurso.nome || concurso.orgao || concurso.id).trim();
+    const mesmosNomes = todosConcursos.filter(
+      c => String(c.nome || c.orgao || c.id).trim().toLowerCase() === nomeBase.toLowerCase()
+    );
+
+    if (mesmosNomes.length > 1 && concurso.cargo) {
+      const cargoCurto = String(concurso.cargo).split(" - ")[0].trim();
+      return `${nomeBase} — ${cargoCurto}`;
+    }
+
+    return nomeBase;
+  }
+
+  function mostrarToast(mensagem) {
+    const toast = $("toast");
+    if (!toast) return;
+    toast.textContent = mensagem;
+    toast.hidden = false;
+    clearTimeout(mostrarToast._timer);
+    mostrarToast._timer = setTimeout(() => {
+      toast.hidden = true;
+    }, 2600);
+  }
+
+  function mesclarPorId(listaAtual, listaNova) {
+    const mapa = new Map();
+
+    normalizarArray(listaAtual).forEach(item => {
+      if (ehObjetoPlano(item) && item.id !== undefined) {
+        mapa.set(String(item.id), { ...item });
       }
-    } catch (erro) {
-      console.warn(
-        "Erro no StorageService. Tentando localStorage:",
-        erro
+    });
+
+    normalizarArray(listaNova).forEach(item => {
+      if (!ehObjetoPlano(item) || item.id === undefined) return;
+      const chave = String(item.id);
+      const existente = mapa.get(chave);
+      mapa.set(
+        chave,
+        existente
+          ? {
+              ...item,
+              ...existente,
+              concurso: item.concurso || existente.concurso,
+              concursoOrigem: item.concursoOrigem || existente.concursoOrigem
+            }
+          : { ...item }
       );
-    }
+    });
 
-    if (!ehObjetoPlano(dadosCarregados)) {
-      try {
-        const salvo = localStorage.getItem(CHAVE_DADOS);
-        dadosCarregados = salvo ? JSON.parse(salvo) : {};
-      } catch (erro) {
-        console.error("Erro ao carregar dados:", erro);
-        dadosCarregados = {};
+    return [...mapa.values()];
+  }
+
+  function normalizarRespostas(respostasBrutas, questoesLista) {
+    const saida = {};
+    if (!ehObjetoPlano(respostasBrutas)) return saida;
+
+    Object.entries(respostasBrutas).forEach(([qid, val]) => {
+      const questao = questoesLista.find(q => String(q.id) === String(qid));
+      const gabarito = questao ? indiceCorreto(questao) : -1;
+
+      if (ehObjetoPlano(val) && val.selecionada !== undefined) {
+        const idx = Number(val.selecionada);
+        if (Number.isInteger(idx) && idx >= 0) {
+          saida[qid] = {
+            selecionada: idx,
+            correta:
+              typeof val.correta === "boolean"
+                ? val.correta
+                : gabarito >= 0
+                  ? idx === gabarito
+                  : false,
+            data: String(val.data || "")
+          };
+        }
+        return;
       }
+
+      if (typeof val === "number" && Number.isInteger(val) && val >= 0) {
+        saida[qid] = {
+          selecionada: val,
+          correta: gabarito >= 0 ? val === gabarito : false,
+          data: ""
+        };
+        return;
+      }
+
+      if (typeof val === "string" && val.trim() !== "") {
+        const upper = val.trim().toUpperCase();
+        const idx = /^[0-9]+$/.test(upper)
+          ? Number(upper)
+          : ["A", "B", "C", "D", "E"].indexOf(upper);
+        if (idx >= 0) {
+          saida[qid] = {
+            selecionada: idx,
+            correta: gabarito >= 0 ? idx === gabarito : false,
+            data: ""
+          };
+        }
+      }
+    });
+
+    return saida;
+  }
+
+  function recalcularHistorico() {
+    const entradas = Object.values(dados.respostas || {});
+    const totalReal = entradas.length;
+    const acertosReal = entradas.filter(item => Boolean(item?.correta)).length;
+    const segundosEstudados = Number(dados.historico?.segundosEstudados) || 0;
+
+    if (totalReal > 0) {
+      dados.historico = {
+        ...(dados.historico || {}),
+        questoes: totalReal,
+        acertos: acertosReal,
+        segundosEstudados
+      };
+      return;
     }
 
-    dados = ehObjetoPlano(dadosCarregados) ? dadosCarregados : {};
-
-    dados.concursos = normalizarArray(dados.concursos);
-    dados.questoes = normalizarArray(dados.questoes);
-    dados.atividades = normalizarArray(dados.atividades);
-    dados.flashcards = normalizarArray(dados.flashcards);
-    dados.simulados = normalizarArray(dados.simulados);
-
-    dados.respostas = ehObjetoPlano(dados.respostas)
-      ? dados.respostas
-      : {};
+    const legadoQ = Number(dados.historicoLegado?.questoes) || 0;
+    const legadoA = Number(dados.historicoLegado?.acertos) || 0;
 
     dados.historico = {
-      questoes: 0,
-      acertos: 0,
-      segundosEstudados: 0,
-      ...(ehObjetoPlano(dados.historico) ? dados.historico : {})
+      ...(dados.historico || {}),
+      questoes: legadoQ,
+      acertos: Math.min(legadoA, legadoQ || legadoA),
+      segundosEstudados
+    };
+  }
+
+  function carregarDados() {
+    let salvo = null;
+
+    try {
+      const bruto = localStorage.getItem(CHAVE_DADOS);
+      if (bruto) {
+        const parsed = JSON.parse(bruto);
+        if (ehObjetoPlano(parsed)) salvo = parsed;
+      }
+    } catch (erro) {
+      console.error("Erro ao ler estudei_concurso_v1:", erro);
+    }
+
+    const base = salvo || {};
+    const concursosMesclados = mesclarPorId(base.concursos, concursosSeed);
+    const questoesMescladas = mesclarPorId(base.questoes, questoesSeed).map(q => {
+      const alternativas = obterAlternativas(q);
+      const gabarito = indiceCorreto(q);
+      return {
+        ...q,
+        alternativas,
+        correta: gabarito >= 0 ? gabarito : q.correta
+      };
+    });
+
+    const respostasNormalizadas = normalizarRespostas(base.respostas, questoesMescladas);
+    const legadoSalvo = ehObjetoPlano(base.historicoLegado)
+      ? base.historicoLegado
+      : {
+          questoes: Object.keys(respostasNormalizadas).length === 0 ? (Number(base.historico?.questoes) || 0) : 0,
+          acertos: Object.keys(respostasNormalizadas).length === 0 ? (Number(base.historico?.acertos) || 0) : 0
+        };
+
+    const escopoSalvo = String(base.escopoQuestoes || "vinculadas");
+    const escopoValido = ["vinculadas", "geral", "outras", "todos"].includes(escopoSalvo)
+      ? escopoSalvo
+      : "vinculadas";
+
+    dados = {
+      ...base,
+      concursos: concursosMesclados,
+      questoes: questoesMescladas,
+      atividades: normalizarArray(base.atividades),
+      flashcards: normalizarArray(base.flashcards),
+      simulados: normalizarArray(base.simulados),
+      materiais: normalizarArray(base.materiais),
+      respostas: respostasNormalizadas,
+      historicoLegado: {
+        questoes: Number(legadoSalvo.questoes) || 0,
+        acertos: Number(legadoSalvo.acertos) || 0
+      },
+      historico: {
+        questoes: Number(base.historico?.questoes) || 0,
+        acertos: Number(base.historico?.acertos) || 0,
+        segundosEstudados: Number(base.historico?.segundosEstudados) || 0
+      },
+      concursoAtivo: String(base.concursoAtivo || ""),
+      disciplinaAtiva: String(base.disciplinaAtiva || ""),
+      escopoQuestoes: escopoValido,
+      busca: String(base.busca || "")
     };
 
-    carregarConcursosIniciais();
-    carregarBancoQuestoes();
-    carregarFlashcardsIniciais();
+    const existeConcurso = dados.concursos.some(
+      c => String(c.id) === String(dados.concursoAtivo)
+    );
+    if (!existeConcurso) {
+      dados.concursoAtivo = dados.concursos[0]
+        ? String(dados.concursos[0].id)
+        : "";
+    }
 
+    recalcularHistorico();
     salvarDados();
   }
 
   function salvarDados() {
-    const conteudo = JSON.stringify(dados);
-
     try {
-      if (window.StorageService?.salvar) {
-        const resultado = window.StorageService.salvar(dados);
-
-        if (resultado !== false) {
-          return true;
-        }
-      }
-    } catch (erro) {
-      console.warn(
-        "StorageService falhou. Tentando localStorage:",
-        erro
-      );
-    }
-
-    try {
-      localStorage.setItem(CHAVE_DADOS, conteudo);
+      localStorage.setItem(CHAVE_DADOS, JSON.stringify(dados));
       return true;
     } catch (erro) {
-      console.error("Erro ao salvar os dados:", erro);
-
-      alert(
-        "Não foi possível salvar os dados neste dispositivo. " +
-        "Verifique o armazenamento do navegador."
-      );
-
+      console.error("Erro ao salvar estudei_concurso_v1:", erro);
+      mostrarToast("Não foi possível salvar no navegador.");
       return false;
     }
   }
 
-  function carregarConcursosIniciais() {
-    const iniciais = Array.isArray(window.ConcursosIniciais)
-      ? window.ConcursosIniciais
-      : normalizarArray(window.CONCURSOS_ALVO);
-
-    iniciais.forEach(item => {
-      const existe = dados.concursos.some(
-        concurso => String(concurso.id) === String(item.id)
-      );
-
-      if (!existe) {
-        dados.concursos.push({ ...item });
-      }
-    });
-  }
-
-  function carregarFlashcardsIniciais() {
-    normalizarArray(window.FLASHCARDS_INICIAIS).forEach(item => {
-      const existe = dados.flashcards.some(
-        card => String(card.id) === String(item.id)
-      );
-
-      if (!existe) {
-        dados.flashcards.push({ ...item });
-      }
-    });
-  }
-
-  function obterIndiceCorreto(questao) {
-    if (window.ModuloQuestoes?.obterIndiceCorreto) {
-      return window.ModuloQuestoes.obterIndiceCorreto(questao);
-    }
-
-    const correta = questao?.correta;
-
-    if (typeof correta === "number") {
-      return correta;
-    }
-
-    const valor = String(correta ?? "").trim();
-
-    if (/^[0-9]+$/.test(valor)) {
-      return Number(valor);
-    }
-
-    return ["A", "B", "C", "D", "E"].indexOf(
-      valor.toUpperCase()
+  function concursoAtual() {
+    return (
+      dados.concursos.find(c => String(c.id) === String(dados.concursoAtivo)) ||
+      dados.concursos[0] ||
+      null
     );
   }
 
-  function carregarBancoQuestoes() {
-    const banco = normalizarArray(window.BANCO_QUESTOES);
+  function questoesVinculadasAoConcurso(concurso) {
+    if (!concurso) return [];
+    const id = String(concurso.id).toLowerCase();
+    const sigla = String(concurso.sigla || concurso.codigo || "").toLowerCase();
 
-    banco.forEach(original => {
-      const existe = dados.questoes.some(
-        questao => String(questao.id) === String(original.id)
-      );
-
-      if (existe) return;
-
-      const alternativas = Array.isArray(original.alternativas)
-        ? original.alternativas
-        : normalizarArray(original.opcoes);
-
-      const preparada = {
-        ...original,
-        alternativas
-      };
-
-      const indiceCorreto = obterIndiceCorreto(preparada);
-
-      if (
-        !Number.isInteger(indiceCorreto) ||
-        indiceCorreto < 0 ||
-        indiceCorreto >= alternativas.length
-      ) {
-        console.error(
-          "Questão ignorada por gabarito inválido:",
-          original.id
-        );
-        return;
-      }
-
-      dados.questoes.push({
-        ...preparada,
-        correta: indiceCorreto,
-        respondida: false,
-        respostaSelecionada: null
-      });
+    return dados.questoes.filter(q => {
+      const ref = refConcursoQuestao(q).toLowerCase();
+      return ref && (ref === id || (sigla && ref === sigla));
     });
   }
 
-  /* =========================================================
-     NAVEGAÇÃO
-  ========================================================= */
-
-  function configurarNavegacao() {
-    document.querySelectorAll("[data-section]").forEach(botao => {
-      botao.addEventListener("click", evento => {
-        evento.preventDefault();
-        abrirSecao(botao.dataset.section);
-      });
-    });
-
-    const menuToggle = elemento("menuToggle");
-    const sidebar = elemento("sidebar") || elemento("gmailSidebar");
-
-    menuToggle?.addEventListener("click", evento => {
-      evento.preventDefault();
-
-      sidebar?.classList.toggle("open");
-
-      menuToggle.setAttribute(
-        "aria-expanded",
-        String(Boolean(sidebar?.classList.contains("open")))
-      );
-    });
-
-    document.addEventListener("click", evento => {
-      if (
-        sidebar &&
-        menuToggle &&
-        sidebar.classList.contains("open") &&
-        !sidebar.contains(evento.target) &&
-        !menuToggle.contains(evento.target)
-      ) {
-        sidebar.classList.remove("open");
-        menuToggle.setAttribute("aria-expanded", "false");
-      }
-    });
+  function questoesBancoGeralNeutro() {
+    return dados.questoes.filter(q => !refConcursoQuestao(q) && !ehOrigemExterna(q));
   }
 
-  function abrirSecao(id) {
-    document.querySelectorAll(".page-section").forEach(secao => {
-      secao.classList.toggle("active", secao.id === id);
-    });
+  function questoesOutrasProvas() {
+    return dados.questoes.filter(q => ehOrigemExterna(q));
+  }
 
-    document.querySelectorAll(".nav-item, .gmail-tab").forEach(botao => {
-      const ativo = botao.dataset.section === id;
+  function disciplinasDoConcurso(concurso, vinculadas, gerais, externas) {
+    const mapa = new Map();
 
-      botao.classList.toggle("active", ativo);
-
-      if (ativo) {
-        botao.setAttribute("aria-current", "page");
-      } else {
-        botao.removeAttribute("aria-current");
+    normalizarArray(concurso?.disciplinas).forEach(d => {
+      if (typeof d === "string") {
+        combinarDisciplinaComMapa(mapa, d);
+      } else if (ehObjetoPlano(d)) {
+        const mats = normalizarArray(d.materiais).concat(normalizarArray(d.topicos));
+        combinarDisciplinaComMapa(mapa, d.nome || d.titulo || "Geral", mats);
       }
     });
 
-    const botaoAtivo = document.querySelector(`[data-section="${id}"]`);
-    const titulo = elemento("pageTitle");
+    normalizarArray(concurso?.pesos).forEach(p => {
+      if (ehObjetoPlano(p) && p.disciplina) {
+        combinarDisciplinaComMapa(mapa, p.disciplina);
+      }
+    });
 
-    if (titulo && botaoAtivo) {
-      titulo.textContent = botaoAtivo.textContent.trim();
+    const materiaisGlobais = dados.materiais.filter(m => {
+      const ref = String(m?.concurso ?? m?.concursoId ?? "").toLowerCase();
+      return !ref || ref === String(concurso?.id || "").toLowerCase();
+    });
+
+    normalizarArray(concurso?.materiais)
+      .concat(materiaisGlobais)
+      .forEach(m => {
+        const disc = m?.disciplina || concurso?.foco || "Material do edital";
+        combinarDisciplinaComMapa(mapa, disc, [m]);
+      });
+
+    vinculadas.forEach(q => {
+      combinarDisciplinaComMapa(mapa, q.disciplina || "Geral").vinculadas.push(q);
+    });
+
+    const temGradeDeclarada = mapa.size > 0;
+
+    if (temGradeDeclarada) {
+      const chavesDeclaradas = new Set([...mapa.keys()]);
+      gerais.forEach(q => {
+        const chave = chaveDisciplinaFlexivel(q.disciplina || "Geral");
+        if (chavesDeclaradas.has(chave)) {
+          mapa.get(chave).gerais.push(q);
+        }
+      });
+      externas.forEach(q => {
+        const chave = chaveDisciplinaFlexivel(q.disciplina || "Geral");
+        if (chavesDeclaradas.has(chave)) {
+          mapa.get(chave).externas.push(q);
+        }
+      });
+      return [...mapa.values()];
     }
 
-    const sidebar = elemento("sidebar") || elemento("gmailSidebar");
+    // Sem grade cadastrada (ex.: CETESB e TRT-4): deriva disciplinas das questões disponíveis
+    gerais.forEach(q => {
+      combinarDisciplinaComMapa(mapa, q.disciplina || "Geral").gerais.push(q);
+    });
+    externas.forEach(q => {
+      combinarDisciplinaComMapa(mapa, q.disciplina || "Geral").externas.push(q);
+    });
 
-    sidebar?.classList.remove("open");
+    if (!mapa.size) {
+      combinarDisciplinaComMapa(mapa, "Conteúdo pendente");
+    }
 
-    elemento("menuToggle")?.setAttribute("aria-expanded", "false");
-
-    atualizarSecao(id);
+    return [...mapa.values()];
   }
-
-  function atualizarSecao(id) {
-    const acoes = {
-      dashboard: atualizarDashboard,
-      concursos: renderizarConcursos,
-      questoes: renderizarQuestoes,
-      simulados: renderizarSimulados,
-      cronograma: renderizarCronograma,
-      flashcards: renderizarFlashcards,
-      progresso: atualizarProgresso,
-      pomodoro: configurarPomodoro
-    };
-
-    acoes[id]?.();
-  }
-
-  /* =========================================================
-     DATA E RENDERIZAÇÃO
-  ========================================================= */
 
   function configurarData() {
-    const campo = elemento("currentDate");
-
-    if (!campo) return;
-
-    campo.textContent = new Intl.DateTimeFormat("pt-BR", {
+    const el = $("currentDate");
+    if (!el) return;
+    el.textContent = new Intl.DateTimeFormat("pt-BR", {
       weekday: "long",
       day: "2-digit",
       month: "long",
@@ -337,703 +511,499 @@
     }).format(new Date());
   }
 
-  function atualizarAplicacao() {
-    atualizarDashboard();
-    renderizarConcursos();
-    renderizarQuestoes();
-    renderizarSimulados();
-    renderizarCronograma();
-    renderizarFlashcards();
-    atualizarProgresso();
-  }
+  function renderAbasConcursos() {
+    const nav = $("abasConcursos");
+    if (!nav) return;
 
-  function atualizarDashboard() {
-    window.ModuloDashboard?.atualizar?.(dados);
-  }
-
-  function renderizarConcursos(lista = dados.concursos) {
-    window.ModuloConcursos?.renderizar?.(lista);
-  }
-
-  function renderizarQuestoes() {
-    if (!moduloDisponivel("ModuloQuestoes")) return;
-
-    ModuloQuestoes.renderizar?.(dados.questoes, { ...filtrosQuestoesAtivos });
-    atualizarFiltrosQuestoes();
-  }
-
-  function renderizarSimulados() {
-    window.ModuloSimulados?.renderizar?.(dados.simulados);
-  }
-
-  function renderizarCronograma() {
-    window.ModuloCronograma?.renderizar?.(dados.atividades);
-  }
-
-  function renderizarFlashcards() {
-    window.ModuloFlashcards?.renderizar?.(dados.flashcards);
-  }
-
-  function atualizarProgresso() {
-    window.ModuloProgresso?.atualizar?.(dados);
-  }
-
-  /* =========================================================
-     CONCURSOS
-  ========================================================= */
-
-  function configurarConcursos() {
-    elemento("addConcurso")?.addEventListener("click", evento => {
-      evento.preventDefault();
-      adicionarConcurso();
-    });
-
-    elemento("acaoPrincipal")?.addEventListener("click", evento => {
-      evento.preventDefault();
-      adicionarConcurso();
-    });
-
-    elemento("buscaConcurso")?.addEventListener("input", filtrarConcursos);
-    elemento("filtroPrioridade")?.addEventListener("change", filtrarConcursos);
-
-    elemento("concursosContainer")?.addEventListener("click", evento => {
-      const botao = evento.target.closest(
-        "[data-remover-concurso], [data-action='remover-concurso']"
-      );
-
-      if (!botao) return;
-
-      evento.preventDefault();
-
-      const id = botao.dataset.removerConcurso || botao.dataset.id;
-
-      if (id !== undefined) {
-        removerConcurso(id);
-      }
-    });
-  }
-
-  function adicionarConcurso() {
-    const nome = prompt("Nome do concurso:");
-
-    if (!nome?.trim()) return;
-
-    const orgao = prompt("Órgão responsável:") || "";
-    const cargo = prompt("Cargo pretendido:") || "";
-    const banca = prompt("Banca organizadora:") || "";
-    const data = prompt("Data da prova (opcional):") || "";
-
-    const informada = prompt(
-      "Prioridade: Alta, Média ou Baixa",
-      "Média"
-    );
-
-    const prioridade = ["Alta", "Média", "Baixa"].includes(informada)
-      ? informada
-      : "Média";
-
-    const novo = {
-      id: gerarId("concurso"),
-      nome: nome.trim(),
-      orgao: escaparTexto(orgao),
-      cargo: escaparTexto(cargo),
-      banca: escaparTexto(banca),
-      data: escaparTexto(data),
-      janelaProva: escaparTexto(data) || "A definir",
-      prioridade,
-      status: "Em preparação"
-    };
-
-    if (window.ModuloConcursos?.adicionar) {
-      const adicionado = ModuloConcursos.adicionar(dados, novo);
-
-      if (!adicionado) {
-        alert("Este concurso já está cadastrado.");
-        return;
-      }
-    } else {
-      dados.concursos.push(novo);
-    }
-
-    if (salvarDados()) {
-      atualizarAplicacao();
-    }
-  }
-
-  function removerConcurso(id) {
-    if (!confirm("Deseja realmente remover este concurso?")) {
+    if (!dados.concursos.length) {
+      nav.innerHTML = `<p class="empty-state">Nenhum concurso encontrado.</p>`;
       return;
     }
 
-    const anteriores = [...dados.concursos];
+    nav.innerHTML = dados.concursos
+      .map((concurso, i) => {
+        const id = String(concurso.id);
+        const ativa = id === String(dados.concursoAtivo);
+        const cor = PALETA_PASTEL[i % PALETA_PASTEL.length];
+        const rotulo = rotuloAbaConcurso(concurso, dados.concursos);
 
-    if (window.ModuloConcursos?.remover) {
-      ModuloConcursos.remover(dados, id);
-    } else {
-      dados.concursos = dados.concursos.filter(
-        item => String(item.id) !== String(id)
-      );
-    }
-
-    if (!salvarDados()) {
-      dados.concursos = anteriores;
-    }
-
-    atualizarAplicacao();
+        return `
+          <button
+            type="button"
+            class="gmail-tab ${ativa ? "active" : ""}"
+            data-concurso-id="${esc(id)}"
+            title="${esc(`${concurso.nome || ""} - ${concurso.cargo || ""}`)}"
+            style="--tab-pastel: ${cor}; background-color: ${cor};"
+            ${ativa ? 'aria-current="page"' : ""}
+          >
+            <span class="tab-label">${esc(rotulo)}</span>
+          </button>
+        `;
+      })
+      .join("");
   }
 
-  function filtrarConcursos() {
-    const busca = (elemento("buscaConcurso")?.value || "").toLowerCase();
-    const prioridade = elemento("filtroPrioridade")?.value || "";
+  function renderMateriais(disciplinaObj, concurso) {
+    const materiais = disciplinaObj.materiais || [];
+    const detalhesMap = concurso?.detalhamentoDisciplinas || {};
+    const detalhe =
+      detalhesMap[disciplinaObj.nome] ||
+      Object.entries(detalhesMap).find(
+        ([k]) => chaveDisciplinaFlexivel(k) === disciplinaObj.chave
+      )?.[1];
 
-    const filtrados = dados.concursos.filter(concurso => {
-      const texto = [
-        concurso.nome,
-        concurso.orgao,
-        concurso.cargo,
-        concurso.banca
-      ]
-        .join(" ")
-        .toLowerCase();
+    const itens = [];
+    if (detalhe) {
+      itens.push({
+        titulo: `Conteúdo programático — ${disciplinaObj.nome}`,
+        resumo: typeof detalhe === "string" ? detalhe : detalhe.resumo || "",
+        pontos: Array.isArray(detalhe?.topicos) ? detalhe.topicos : []
+      });
+    }
+    itens.push(...materiais);
 
-      return (
-        texto.includes(busca) &&
-        (!prioridade || concurso.prioridade === prioridade)
-      );
-    });
-
-    renderizarConcursos(filtrados);
-  }
-
-  /* =========================================================
-     QUESTÕES
-  ========================================================= */
-
-  function configurarQuestoes() {
-    elemento("questoesContainer")?.addEventListener("change", evento => {
-      if (evento.target.id === "filtroConcursoQuestoes") {
-        filtrosQuestoesAtivos.concurso = evento.target.value;
-        renderizarQuestoes();
-      }
-
-      if (evento.target.id === "filtroDisciplina") {
-        filtrosQuestoesAtivos.disciplina = evento.target.value;
-        renderizarQuestoes();
-      }
-    });
-
-    elemento("questoesContainer")?.addEventListener("click", responderQuestao);
-  }
-
-  function atualizarFiltrosQuestoes() {
-    const filtroConcurso = elemento("filtroConcursoQuestoes");
-    const filtroDisciplina = elemento("filtroDisciplina");
-
-    if (!filtroConcurso || !filtroDisciplina) return;
-
-    filtroConcurso.innerHTML =
-      '<option value="">Todos os concursos</option>';
-
-    dados.concursos.forEach(concurso => {
-      const option = document.createElement("option");
-      option.value = concurso.id;
-      option.textContent = obterRotuloConcurso(concurso);
-      filtroConcurso.appendChild(option);
-    });
-
-    filtroConcurso.value = filtrosQuestoesAtivos.concurso;
-
-    if (filtroConcurso.value !== filtrosQuestoesAtivos.concurso) {
-      filtrosQuestoesAtivos.concurso = "";
-      filtroConcurso.value = "";
+    if (!itens.length) {
+      const resumo = concurso?.foco || concurso?.descricao || "";
+      return `
+        <article class="card material-card">
+          <h3>Material de estudo — ${esc(disciplinaObj.nome)}</h3>
+          <p>${esc(
+            resumo ||
+            "Conteúdo programático pendente de cadastro para esta disciplina."
+          )}</p>
+        </article>
+      `;
     }
 
-    const disciplinas = [
-      ...new Set(dados.questoes.map(q => q.disciplina).filter(Boolean))
-    ].sort((a, b) => a.localeCompare(b, "pt-BR"));
-
-    filtroDisciplina.innerHTML =
-      '<option value="">Todas as disciplinas</option>';
-
-    disciplinas.forEach(disciplina => {
-      const option = document.createElement("option");
-      option.value = disciplina;
-      option.textContent = disciplina;
-      filtroDisciplina.appendChild(option);
-    });
-
-    filtroDisciplina.value = filtrosQuestoesAtivos.disciplina;
-
-    if (filtroDisciplina.value !== filtrosQuestoesAtivos.disciplina) {
-      filtrosQuestoesAtivos.disciplina = "";
-      filtroDisciplina.value = "";
-    }
-  }
-
-  function responderQuestao(evento) {
-    const botao = evento.target.closest(
-      "[data-responder-questao], [data-action='responder-questao']"
-    );
-
-    if (!botao) return;
-
-    const id =
-      botao.dataset.responderQuestao ||
-      botao.dataset.questaoId ||
-      botao.dataset.id;
-
-    const informada =
-      botao.dataset.alternativa ?? botao.dataset.resposta;
-
-    if (id === undefined || informada === undefined) return;
-
-    const questao = dados.questoes.find(
-      item => String(item.id) === String(id)
-    );
-
-    if (!questao || questao.respondida || !Array.isArray(questao.alternativas)) {
-      return;
-    }
-
-    const alternativa = Number(informada);
-
-    if (
-      !Number.isInteger(alternativa) ||
-      alternativa < 0 ||
-      alternativa >= questao.alternativas.length
-    ) {
-      return;
-    }
-
-    if (!window.ModuloQuestoes?.responder) return;
-
-    const resultado = ModuloQuestoes.responder(questao, alternativa);
-
-    if (!resultado?.valido) return;
-
-    const estadoAnterior = {
-      respondida: questao.respondida,
-      respostaSelecionada: questao.respostaSelecionada,
-      historico: { ...dados.historico },
-      resposta: dados.respostas[questao.id]
-    };
-
-    questao.respondida = true;
-    questao.respostaSelecionada = alternativa;
-
-    dados.respostas[questao.id] = {
-      selecionada: alternativa,
-      correta: resultado.acertou,
-      data: new Date().toISOString()
-    };
-
-    dados.historico.questoes = (Number(dados.historico.questoes) || 0) + 1;
-
-    if (resultado.acertou) {
-      dados.historico.acertos = (Number(dados.historico.acertos) || 0) + 1;
-    }
-
-    if (!salvarDados()) {
-      questao.respondida = estadoAnterior.respondida;
-      questao.respostaSelecionada = estadoAnterior.respostaSelecionada;
-      dados.historico = estadoAnterior.historico;
-
-      if (estadoAnterior.resposta) {
-        dados.respostas[questao.id] = estadoAnterior.resposta;
-      } else {
-        delete dados.respostas[questao.id];
-      }
-    }
-
-    atualizarAplicacao();
-  }
-
-  /* =========================================================
-     SIMULADOS
-  ========================================================= */
-
-  function configurarSimulados() {
-    elemento("simuladosContainer")?.addEventListener("click", evento => {
-      const botao = evento.target.closest("#novoSimulado");
-
-      if (!botao) return;
-
-      evento.preventDefault();
-      adicionarSimulado();
-    });
-  }
-
-  function adicionarSimulado() {
-    const nome = prompt("Nome do simulado:");
-
-    if (!nome?.trim()) return;
-
-    const informada = prompt("Quantidade de questões:", "20");
-
-    if (informada === null) return;
-
-    const quantidade = Number(informada);
-
-    if (!Number.isInteger(quantidade) || quantidade < 1) {
-      alert("Informe uma quantidade válida de questões.");
-      return;
-    }
-
-    const novo = {
-      id: gerarId("simulado"),
-      nome: nome.trim(),
-      quantidade,
-      dataCriacao: new Date().toISOString()
-    };
-
-    if (window.ModuloSimulados?.adicionar) {
-      ModuloSimulados.adicionar(dados, novo);
-    } else {
-      dados.simulados.push(novo);
-    }
-
-    if (salvarDados()) {
-      atualizarAplicacao();
-    }
-  }
-
-  /* =========================================================
-     CRONOGRAMA
-  ========================================================= */
-
-  function configurarCronograma() {
-    const container = elemento("cronogramaContainer");
-
-    if (!container || container.dataset.cronogramaIntegrado === "1") {
-      return;
-    }
-
-    container.dataset.cronogramaIntegrado = "1";
-
-    container.addEventListener("cronograma:refresh", () => {
-      renderizarCronograma();
-    });
-
-    container.addEventListener("cronograma:save", evento => {
-      const formulario = evento.detail || {};
-      const titulo = String(formulario.titulo || "").trim();
-      const data = String(formulario.data || "").trim();
-
-      if (!titulo || !data) {
-        alert("Preencha o título e a data da atividade.");
-        return;
-      }
-
-      const id = formulario.id || gerarId("atividade");
-      const indice = dados.atividades.findIndex(
-        atividade => String(atividade.id) === String(id)
-      );
-
-      const atividadeAnterior =
-        indice >= 0 ? { ...dados.atividades[indice] } : null;
-
-      const atividade = {
-        id,
-        titulo,
-        concurso: String(formulario.concurso || "").trim(),
-        disciplina: String(formulario.disciplina || "").trim(),
-        data,
-        horario: String(formulario.horario || ""),
-        duracao: Number(formulario.duracao) || 0,
-        observacoes: String(formulario.observacoes || "").trim(),
-        concluida: atividadeAnterior
-          ? Boolean(atividadeAnterior.concluida)
-          : false,
-        criadaEm:
-          atividadeAnterior?.criadaEm || new Date().toISOString()
-      };
-
-      if (indice >= 0) {
-        dados.atividades[indice] = atividade;
-      } else {
-        dados.atividades.push(atividade);
-      }
-
-      if (!salvarDados()) {
-        if (indice >= 0) {
-          dados.atividades[indice] = atividadeAnterior;
-        } else {
-          dados.atividades = dados.atividades.filter(
-            item => String(item.id) !== String(id)
-          );
+    return itens
+      .map((item, idx) => {
+        if (typeof item === "string") {
+          return `
+            <article class="card material-card">
+              <h3>Tópico ${idx + 1}</h3>
+              <p>${esc(item)}</p>
+            </article>
+          `;
         }
 
-        renderizarCronograma();
-        return;
-      }
+        const titulo = item.titulo || item.nome || `Material ${idx + 1}`;
+        const texto = item.resumo || item.conteudo || item.descricao || "";
+        const pontos = normalizarArray(item.pontos);
 
-      renderizarCronograma();
-      atualizarFiltrosQuestoes();
-      atualizarDashboard();
-      atualizarProgresso();
-    });
-
-    container.addEventListener("cronograma:toggle", evento => {
-      const id = evento.detail?.id;
-
-      if (id === undefined) return;
-
-      const atividade = dados.atividades.find(
-        item => String(item.id) === String(id)
-      );
-
-      if (!atividade) return;
-
-      const estadoAnterior = atividade.concluida;
-      atividade.concluida = !atividade.concluida;
-
-      if (!salvarDados()) {
-        atividade.concluida = estadoAnterior;
-      }
-
-      renderizarCronograma();
-      atualizarDashboard();
-      atualizarProgresso();
-    });
-
-    container.addEventListener("cronograma:delete", evento => {
-      const id = evento.detail?.id;
-
-      if (id === undefined) return;
-
-      if (!confirm("Deseja excluir esta atividade?")) return;
-
-      const atividadesAnteriores = [...dados.atividades];
-
-      dados.atividades = dados.atividades.filter(
-        atividade => String(atividade.id) !== String(id)
-      );
-
-      if (!salvarDados()) {
-        dados.atividades = atividadesAnteriores;
-      }
-
-      renderizarCronograma();
-      atualizarDashboard();
-      atualizarProgresso();
-    });
+        return `
+          <article class="card material-card">
+            <h3>${esc(titulo)}</h3>
+            ${texto ? `<p>${esc(texto)}</p>` : ""}
+            ${
+              pontos.length
+                ? `<ul>${pontos.map(p => `<li>${esc(p)}</li>`).join("")}</ul>`
+                : ""
+            }
+          </article>
+        `;
+      })
+      .join("");
   }
 
-  /* =========================================================
-     FLASHCARDS
-  ========================================================= */
+  function renderQuestoesDisciplina(listaQuestoes) {
+    if (!listaQuestoes.length) {
+      return `
+        <article class="card empty-state">
+          <p>Nenhuma questão neste recorte para esta disciplina.</p>
+        </article>
+      `;
+    }
 
-  function configurarFlashcards() {
-    const container = elemento("flashcardsContainer");
+    return listaQuestoes
+      .map((q, idx) => {
+        const qid = String(q.id);
+        const registro = dados.respostas[qid];
+        const respondida = Boolean(registro);
+        const gabarito = indiceCorreto(q);
+        const alternativas = obterAlternativas(q);
+        const origem = refConcursoQuestao(q)
+          ? "Vinculada ao edital"
+          : (q.concursoOrigem || "Banco geral");
 
+        const altsHtml = alternativas
+          .map((alt, i) => {
+            let extraClass = "btn-secondary";
+            if (respondida) {
+              if (i === gabarito) extraClass = "btn-primary";
+              else if (i === Number(registro.selecionada)) extraClass = "btn-remover";
+            }
+
+            return `
+              <button
+                type="button"
+                class="opcao-btn ${extraClass}"
+                data-qid="${esc(qid)}"
+                data-alt="${i}"
+                ${respondida ? "disabled" : ""}
+              >
+                <strong>${String.fromCharCode(65 + i)})</strong> ${esc(alt)}
+              </button>
+            `;
+          })
+          .join("");
+
+        const comentario = q.explicacao || q.comentario || "";
+        const feedbackHtml = respondida
+          ? `
+            <p class="feedback ${registro.correta ? "ok" : "err"}">
+              ${
+                registro.correta
+                  ? "Resposta correta."
+                  : `Incorreta. Gabarito: ${gabarito >= 0 ? String.fromCharCode(65 + gabarito) : "não informado"}.`
+              }
+              ${comentario ? ` ${esc(comentario)}` : ""}
+            </p>
+          `
+          : "";
+
+        return `
+          <article class="card questao-card">
+            <div class="questao-topo">
+              <span><strong>Questão ${idx + 1}</strong> · ${esc(origem)}</span>
+              ${q.banca ? `<span class="badge">${esc(q.banca)}${q.ano ? ` ${esc(q.ano)}` : ""}</span>` : ""}
+            </div>
+            <p class="enunciado">${esc(q.enunciado || q.pergunta || "")}</p>
+            <div class="alternativas-lista">${altsHtml}</div>
+            ${feedbackHtml}
+          </article>
+        `;
+      })
+      .join("");
+  }
+
+  function renderConteudoConcurso() {
+    const container = $("conteudoConcurso");
     if (!container) return;
 
-    container.addEventListener("click", evento => {
-      if (evento.target.closest("#addFlashcard")) {
-        evento.preventDefault();
-        adicionarFlashcard();
-        return;
-      }
+    const concurso = concursoAtual();
+    if (!concurso) {
+      container.innerHTML = `<p class="empty-state">Nenhum concurso encontrado.</p>`;
+      return;
+    }
 
-      if (evento.target.closest("#virarFlashcard")) {
-        evento.preventDefault();
-        window.ModuloFlashcards?.virar?.(dados.flashcards);
-        return;
-      }
+    const vinculadas = questoesVinculadasAoConcurso(concurso);
+    const gerais = questoesBancoGeralNeutro();
+    const externas = questoesOutrasProvas();
+    const todasDisciplinas = disciplinasDoConcurso(concurso, vinculadas, gerais, externas);
 
-      if (evento.target.closest("#flashcardAnterior")) {
-        evento.preventDefault();
-        window.ModuloFlashcards?.navegar?.(-1, dados.flashcards);
-        return;
-      }
+    const termoBusca = dados.busca.trim().toLowerCase();
 
-      if (evento.target.closest("#flashcardProximo")) {
-        evento.preventDefault();
-        window.ModuloFlashcards?.navegar?.(1, dados.flashcards);
-      }
-    });
-  }
+    const disciplinasFiltradas = termoBusca
+      ? todasDisciplinas.filter(d => {
+          const pool = d.vinculadas.concat(d.gerais, d.externas);
+          return (
+            d.nome.toLowerCase().includes(termoBusca) ||
+            JSON.stringify(d.materiais).toLowerCase().includes(termoBusca) ||
+            pool.some(q =>
+              `${q.enunciado || ""} ${q.pergunta || ""} ${q.disciplina || ""}`
+                .toLowerCase()
+                .includes(termoBusca)
+            )
+          );
+        })
+      : todasDisciplinas;
 
-  function adicionarFlashcard() {
-    const pergunta = prompt("Digite a pergunta:");
+    if (!disciplinasFiltradas.length) {
+      container.innerHTML = `
+        <header class="concurso-header">
+          <h2>${esc(concurso.nome || concurso.orgao || concurso.id)}</h2>
+          <p class="empty-state">Nenhum conteúdo ou questão encontrada para este filtro.</p>
+        </header>
+      `;
+      return;
+    }
 
-    if (!pergunta?.trim()) return;
+    const disciplinaAtivaObj =
+      disciplinasFiltradas.find(d => d.chave === dados.disciplinaAtiva) ||
+      disciplinasFiltradas[0];
 
-    const resposta = prompt("Digite a resposta:");
+    dados.disciplinaAtiva = disciplinaAtivaObj.chave;
 
-    if (!resposta?.trim()) return;
-
-    const disciplina = prompt("Disciplina (opcional):") || "";
-
-    const novo = {
-      id: gerarId("flashcard"),
-      disciplina: disciplina.trim() || "Revisão geral",
-      pergunta: pergunta.trim(),
-      resposta: resposta.trim()
-    };
-
-    if (window.ModuloFlashcards?.adicionar) {
-      ModuloFlashcards.adicionar(dados, novo);
+    let questoesBaseDisc = [];
+    if (dados.escopoQuestoes === "geral") {
+      questoesBaseDisc = disciplinaAtivaObj.gerais;
+    } else if (dados.escopoQuestoes === "outras") {
+      questoesBaseDisc = disciplinaAtivaObj.externas;
+    } else if (dados.escopoQuestoes === "todos") {
+      questoesBaseDisc = disciplinaAtivaObj.vinculadas.concat(
+        disciplinaAtivaObj.gerais,
+        disciplinaAtivaObj.externas
+      );
     } else {
-      dados.flashcards.push(novo);
+      questoesBaseDisc = disciplinaAtivaObj.vinculadas;
     }
 
-    if (salvarDados()) {
-      renderizarFlashcards();
-      atualizarDashboard();
-    }
+    const questoesExibidas = termoBusca
+      ? questoesBaseDisc.filter(q =>
+          `${q.enunciado || ""} ${q.pergunta || ""} ${q.disciplina || ""} ${q.banca || ""}`
+            .toLowerCase()
+            .includes(termoBusca) ||
+          disciplinaAtivaObj.nome.toLowerCase().includes(termoBusca)
+        )
+      : questoesBaseDisc;
+
+    const totalHistorico = Number(dados.historico?.questoes) || 0;
+    const acertosHistorico = Number(dados.historico?.acertos) || 0;
+
+    const pesosHtml = normalizarArray(concurso.pesos).length
+      ? `<p class="concurso-pesos"><strong>Pesos:</strong> ${normalizarArray(concurso.pesos)
+          .map(p => `${esc(p.disciplina)} (${esc(p.peso)}%)`)
+          .join(" · ")}</p>`
+      : "";
+
+    const abasDisciplinasHtml = disciplinasFiltradas
+      .map(d => {
+        const ativa = d.chave === disciplinaAtivaObj.chave;
+        const totalDisc = d.vinculadas.length || (d.gerais.length + d.externas.length);
+        return `
+          <button
+            type="button"
+            class="disciplina-tab ${ativa ? "active" : ""}"
+            data-disciplina-chave="${esc(d.chave)}"
+          >
+            ${esc(d.nome)}
+            <span class="contador">${totalDisc}</span>
+          </button>
+        `;
+      })
+      .join("");
+
+    container.innerHTML = `
+      <header class="concurso-header">
+        <div>
+          <h2>${esc(concurso.nome || concurso.orgao || concurso.id)}</h2>
+          <p class="concurso-meta">
+            ${concurso.cargo ? `<strong>Cargo:</strong> ${esc(concurso.cargo)} · ` : ""}
+            ${concurso.banca ? `<strong>Banca:</strong> ${esc(concurso.banca)} · ` : ""}
+            <strong>Prova:</strong> ${esc(concurso.janelaProva || concurso.data || "A definir")}
+            ${concurso.status ? ` · <strong>Status:</strong> ${esc(concurso.status)}` : ""}
+          </p>
+          ${pesosHtml}
+        </div>
+
+        <div class="concurso-resumo">
+          <span><strong>${totalHistorico}</strong> respondidas</span>
+          <span><strong>${acertosHistorico}</strong> acertos</span>
+        </div>
+      </header>
+
+      <nav class="disciplinas-bar" aria-label="Disciplinas do concurso">
+        ${abasDisciplinasHtml}
+      </nav>
+
+      <div class="escopo-questoes-bar">
+        <button type="button" class="btn-secondary ${dados.escopoQuestoes === "vinculadas" ? "active" : ""}" data-escopo="vinculadas">
+          Edital (${disciplinaAtivaObj.vinculadas.length})
+        </button>
+        <button type="button" class="btn-secondary ${dados.escopoQuestoes === "geral" ? "active" : ""}" data-escopo="geral">
+          Banco geral (${disciplinaAtivaObj.gerais.length})
+        </button>
+        <button type="button" class="btn-secondary ${dados.escopoQuestoes === "outras" ? "active" : ""}" data-escopo="outras">
+          Outras provas (${disciplinaAtivaObj.externas.length})
+        </button>
+        <button type="button" class="btn-secondary ${dados.escopoQuestoes === "todos" ? "active" : ""}" data-escopo="todos">
+          Tudo (${disciplinaAtivaObj.vinculadas.length + disciplinaAtivaObj.gerais.length + disciplinaAtivaObj.externas.length})
+        </button>
+      </div>
+
+      <section class="disciplina-conteudo">
+        <div class="bloco-materiais">
+          <h3 class="bloco-titulo">Materiais e resumos</h3>
+          <div class="cards-stack">
+            ${renderMateriais(disciplinaAtivaObj, concurso)}
+          </div>
+        </div>
+
+        <div class="bloco-questoes">
+          <h3 class="bloco-titulo">Questões (${questoesExibidas.length})</h3>
+          <div class="cards-stack">
+            ${renderQuestoesDisciplina(questoesExibidas)}
+          </div>
+        </div>
+      </section>
+    `;
   }
 
-  /* =========================================================
-     POMODORO
-  ========================================================= */
+  function configurarEventos() {
+    $("abasConcursos")?.addEventListener("click", evento => {
+      const btn = evento.target.closest("[data-concurso-id]");
+      if (!btn) return;
+      dados.concursoAtivo = btn.dataset.concursoId;
+      dados.disciplinaAtiva = "";
+      salvarDados();
+      renderAbasConcursos();
+      renderConteudoConcurso();
+      $("gmailSidebar")?.classList.remove("open");
+    });
 
-  function configurarPomodoro() {
-    if (timerInicializado) return;
-
-    if (window.ModuloPomodoro?.iniciarModulo) {
-      ModuloPomodoro.iniciarModulo();
-      timerInicializado = true;
-    }
-
-    document.addEventListener("pomodoro:concluido", evento => {
-      const segundos = Number(evento.detail?.segundos) || 0;
-      const modo = evento.detail?.modo;
-
-      if (modo !== "estudo" || segundos <= 0) return;
-
-      dados.historico.segundosEstudados =
-        (Number(dados.historico.segundosEstudados) || 0) + segundos;
-
-      if (salvarDados()) {
-        atualizarDashboard();
-        atualizarProgresso();
+    $("conteudoConcurso")?.addEventListener("click", evento => {
+      const tabDisc = evento.target.closest("[data-disciplina-chave]");
+      if (tabDisc) {
+        dados.disciplinaAtiva = tabDisc.dataset.disciplinaChave;
+        salvarDados();
+        renderConteudoConcurso();
+        return;
       }
+
+      const btnEscopo = evento.target.closest("[data-escopo]");
+      if (btnEscopo) {
+        dados.escopoQuestoes = btnEscopo.dataset.escopo;
+        salvarDados();
+        renderConteudoConcurso();
+        return;
+      }
+
+      const btnAlt = evento.target.closest("[data-qid][data-alt]");
+      if (!btnAlt) return;
+
+      const qid = String(btnAlt.dataset.qid);
+      if (dados.respostas[qid]) return;
+
+      const questao = dados.questoes.find(item => String(item.id) === qid);
+      if (!questao) return;
+
+      const alternativa = Number(btnAlt.dataset.alt);
+      const gabarito = indiceCorreto(questao);
+      const alternativas = obterAlternativas(questao);
+
+      if (
+        !Number.isInteger(alternativa) ||
+        alternativa < 0 ||
+        alternativa >= alternativas.length
+      ) {
+        return;
+      }
+
+      dados.respostas[qid] = {
+        selecionada: alternativa,
+        correta: alternativa === gabarito,
+        data: new Date().toISOString()
+      };
+
+      recalcularHistorico();
+      salvarDados();
+      renderConteudoConcurso();
     });
-  }
 
-  /* =========================================================
-     IMPORTAÇÃO E EXPORTAÇÃO
-  ========================================================= */
-
-  function configurarImportacaoExportacao() {
-    elemento("btn-export-data")?.addEventListener("click", evento => {
-      evento.preventDefault();
-      exportarDados();
+    $("buscaGlobal")?.addEventListener("input", evento => {
+      dados.busca = evento.target.value || "";
+      renderConteudoConcurso();
     });
 
-    elemento("input-import-data")?.addEventListener("change", importarDados);
-  }
+    const menuToggle = $("menuToggle");
+    const sidebar = $("gmailSidebar") || $("sidebar");
 
-  function exportarDados() {
-    const conteudo = JSON.stringify(dados, null, 2);
-    const arquivo = new Blob([conteudo], { type: "application/json" });
-    const url = URL.createObjectURL(arquivo);
-    const link = document.createElement("a");
+    menuToggle?.addEventListener("click", () => {
+      sidebar?.classList.toggle("open");
+      menuToggle.setAttribute(
+        "aria-expanded",
+        String(Boolean(sidebar?.classList.contains("open")))
+      );
+    });
 
-    link.href = url;
-    link.download = `estudei-concurso-backup-${new Date()
-      .toISOString()
-      .slice(0, 10)}.json`;
+    $("btn-export-data")?.addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(dados, null, 2)], {
+        type: "application/json"
+      });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `estudei-concurso-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      mostrarToast("Backup exportado.");
+    });
 
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
+    $("input-import-data")?.addEventListener("change", evento => {
+      const arquivo = evento.target.files?.[0];
+      if (!arquivo) return;
 
-    URL.revokeObjectURL(url);
-  }
+      const leitor = new FileReader();
+      leitor.onload = () => {
+        try {
+          const importado = JSON.parse(leitor.result);
+          if (!ehObjetoPlano(importado)) throw new Error("JSON inválido.");
 
-  function importarDados(evento) {
-    const arquivo = evento.target.files?.[0];
-
-    if (!arquivo) return;
-
-    const leitor = new FileReader();
-
-    leitor.onload = () => {
-      try {
-        const importado = JSON.parse(leitor.result);
-
-        if (!ehObjetoPlano(importado)) {
-          throw new Error("Estrutura inválida.");
-        }
-
-        const confirmado = confirm(
-          "A importação substituirá os dados atuais. Deseja continuar?"
-        );
-
-        if (!confirmado) return;
-
-        const dadosAnteriores = dados;
-
-        dados = {
-          concursos: normalizarArray(importado.concursos),
-          questoes: normalizarArray(importado.questoes),
-          atividades: normalizarArray(importado.atividades),
-          flashcards: normalizarArray(importado.flashcards),
-          simulados: normalizarArray(importado.simulados),
-          respostas: ehObjetoPlano(importado.respostas)
-            ? importado.respostas
-            : {},
-          historico: {
-            questoes: 0,
-            acertos: 0,
-            segundosEstudados: 0,
-            ...(ehObjetoPlano(importado.historico) ? importado.historico : {})
+          if (!confirm("Substituir os dados atuais pelo backup?")) {
+            return;
           }
-        };
 
-        filtrosQuestoesAtivos.concurso = "";
-        filtrosQuestoesAtivos.disciplina = "";
+          const respostasImportadas = normalizarRespostas(
+            importado.respostas,
+            normalizarArray(importado.questoes).length
+              ? normalizarArray(importado.questoes)
+              : dados.questoes
+          );
 
-        if (salvarDados()) {
-          atualizarAplicacao();
-          alert("Dados importados com sucesso.");
-        } else {
-          dados = dadosAnteriores;
-          atualizarAplicacao();
+          dados = {
+            ...dados,
+            ...importado,
+            concursos: normalizarArray(importado.concursos).length
+              ? normalizarArray(importado.concursos)
+              : dados.concursos,
+            questoes: normalizarArray(importado.questoes).length
+              ? normalizarArray(importado.questoes)
+              : dados.questoes,
+            atividades: normalizarArray(importado.atividades),
+            flashcards: normalizarArray(importado.flashcards),
+            simulados: normalizarArray(importado.simulados),
+            materiais: normalizarArray(importado.materiais),
+            respostas: respostasImportadas,
+            historicoLegado: {
+              questoes:
+                Object.keys(respostasImportadas).length === 0
+                  ? Number(importado.historico?.questoes) || 0
+                  : 0,
+              acertos:
+                Object.keys(respostasImportadas).length === 0
+                  ? Number(importado.historico?.acertos) || 0
+                  : 0
+            },
+            historico: {
+              questoes: 0,
+              acertos: 0,
+              segundosEstudados: 0,
+              ...(ehObjetoPlano(importado.historico) ? importado.historico : {})
+            },
+            busca: ""
+          };
+
+          recalcularHistorico();
+          salvarDados();
+
+          if ($("buscaGlobal")) $("buscaGlobal").value = "";
+          renderAbasConcursos();
+          renderConteudoConcurso();
+          mostrarToast("Backup importado.");
+        } catch (erro) {
+          console.error(erro);
+          mostrarToast("Arquivo JSON inválido.");
+        } finally {
+          evento.target.value = "";
         }
-      } catch (erro) {
-        console.error("Erro na importação:", erro);
-        alert("Não foi possível importar o arquivo. Verifique o JSON.");
-      } finally {
-        evento.target.value = "";
-      }
-    };
-
-    leitor.readAsText(arquivo);
+      };
+      leitor.readAsText(arquivo);
+    });
   }
 
-  /* =========================================================
-     INICIALIZAÇÃO
-  ========================================================= */
-
-  function iniciarAplicacao() {
+  function iniciar() {
     carregarDados();
-
     configurarData();
-    configurarNavegacao();
-    configurarConcursos();
-    configurarQuestoes();
-    configurarSimulados();
-    configurarCronograma();
-    configurarFlashcards();
-    configurarPomodoro();
-    configurarImportacaoExportacao();
-
-    atualizarAplicacao();
-
-    const secaoInicial =
-      document.querySelector(".page-section.active")?.id || "dashboard";
-
-    abrirSecao(secaoInicial);
-
-    console.log("Estudei Concurso iniciado.");
+    configurarEventos();
+    renderAbasConcursos();
+    renderConteudoConcurso();
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", iniciarAplicacao);
+    document.addEventListener("DOMContentLoaded", iniciar);
   } else {
-    iniciarAplicacao();
+    iniciar();
   }
 })();
