@@ -829,4 +829,167 @@ window.ModuloProgresso = (() => {
         min-width: 0;
       }
 
-      .progresso-disciplina-header stro
+           .progresso-disciplina-header strong,
+      .progresso-concurso-header strong {
+        color: var(--text, #343434);
+        font-size: 0.95rem;
+      }
+
+      .progresso-disciplina-header span,
+      .progresso-concurso-header span {
+        color: var(--muted, #777777);
+        font-size: 0.82rem;
+      }
+
+      .progresso-disciplina-percentual {
+        white-space: nowrap;
+        color: var(--progresso-fg, #56817c) !important;
+      }
+
+      .progresso-barra {
+        width: 100%;
+        height: 9px;
+        margin: 14px 0 10px;
+        overflow: hidden;
+        background: var(--bg-soft, #eeeeea);
+        border-radius: 20px;
+      }
+
+      .progresso-barra span {
+        display: block;
+        height: 100%;
+        background: var(--progresso-fg, #56817c);
+        border-radius: inherit;
+        transition: width 0.3s ease;
+      }
+
+      .progresso-disciplina-detalhes,
+      .progresso-concurso-detalhes {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        color: var(--muted, #777777);
+        font-size: 0.8rem;
+      }
+
+      .progresso-concurso-status {
+        padding: 5px 10px;
+        border-radius: 20px;
+        background: var(--progresso-bg, #e3f0ef);
+        color: var(--progresso-fg, #56817c) !important;
+        font-size: 0.75rem !important;
+        white-space: nowrap;
+      }
+
+      .progresso-empty,
+      .progresso-resumo-vazio {
+        padding: 24px;
+        text-align: center;
+        background: var(--surface, #ffffff);
+        border: 1px solid var(--border, #eeeeea);
+        border-radius: var(--radius, 16px);
+        color: var(--muted, #777777);
+      }
+
+      .progresso-resumo-vazio strong {
+        display: block;
+        color: var(--text, #343434);
+        margin-bottom: 8px;
+      }
+
+      .progresso-resumo-vazio p {
+        margin: 0;
+        line-height: 1.5;
+      }
+
+      .progresso-atividades-resumo {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .progresso-atividades-resumo > div {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 18px;
+        background: var(--surface, #ffffff);
+        border: 1px solid var(--border, #eeeeea);
+        border-radius: var(--radius, 16px);
+      }
+
+      .progresso-atividades-resumo span {
+        color: var(--muted, #777777);
+        font-size: 0.82rem;
+      }
+
+      .progresso-atividades-resumo strong {
+        color: var(--text, #343434);
+        font-size: 1.5rem;
+      }
+
+      @media (max-width: 900px) {
+        .progresso-stats {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .progresso-atividades-resumo {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 600px) {
+        .progresso-stats {
+          grid-template-columns: 1fr;
+        }
+
+        .progresso-atividades-resumo {
+          grid-template-columns: 1fr 1fr;
+        }
+
+        .progresso-resumo {
+          padding: 18px;
+          gap: 12px;
+        }
+
+        .progresso-resumo-circulo {
+          width: 76px;
+          height: 76px;
+          flex-basis: 76px;
+          border-width: 6px;
+          font-size: 0.95rem;
+        }
+
+        .progresso-disciplina-item,
+        .progresso-concurso-item {
+          padding: 14px;
+        }
+
+        .progresso-concurso-header {
+          flex-direction: column;
+        }
+      }
+
+      @media (max-width: 380px) {
+        .progresso-atividades-resumo {
+          grid-template-columns: 1fr;
+        }
+      }
+    `;
+
+    document.head.appendChild(estilos);
+  }
+
+  /* =========================================================
+     API PÚBLICA DO MÓDULO
+  ========================================================= */
+
+  return {
+    atualizar,
+    renderizar: atualizar,
+    calcularIndicadores,
+    calcularDesempenhoDisciplinas,
+    calcularDesempenhoConcursos
+  };
+
+})();
