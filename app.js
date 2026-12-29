@@ -654,82 +654,96 @@
      CRONOGRAMA
   ========================================================= */
 
- function configurarCronograma() {
-  const container = elemento("cronogramaContainer");
+  function configurarCronograma() {
+    const container = elemento("cronogramaContainer");
 
-  if (!container || container.dataset.cronogramaIntegrado === "1") {
-    return;
+    if (!container || container.dataset.cronogramaIntegrado === "1") {
+      return;
+    }
+
+    container.dataset.cronogramaIntegrado = "1";
+
+    // Navegação entre semanas e atualização da visualização.
+    container.addEventListener("cronograma:refresh", () => {
+      renderizarCronograma();
+    });
+
+    // Cadastro e edição de atividades.
+    container.addEventListener("cronograma:save", evento => {
+      const formulario = evento.detail || {};
+
+      const id = formulario.id || gerarId("atividade");
+
+      const existente = dados.atividades.find(
+        atividade => String(atividade.id) === String(id)
+      );
+
+      const atividade = {
+        id,
+        titulo: String(formulario.titulo || "").trim(),
+        concurso: String(formulario.concurso || "").trim(),
+        disciplina: String(formulario.disciplina || "").trim(),
+        data: String(formulario.data || ""),
+        horario: String(formulario.horario || ""),
+        duracao: Number(formulario.duracao) || 0,
+        observacoes: String(formulario.observacoes || "").trim(),
+        concluida: existente ? Boolean(existente.concluida) : false,
+        criadaEm: existente?.criadaEm || new Date().toISOString()
+      };
+
+      if (!atividade.titulo || !atividade.data) {
+        alert("Preencha o título e a data da atividade.");
+        return;
+      }
+
+      if (existente) {
+        Object.assign(existente, atividade);
+      } else if (window.ModuloCronograma?.adicionar) {
+        ModuloCronograma.adicionar(dados, atividade);
+      } else {
+        dados.atividades.push(atividade);
+      }
+
+      salvarDados();
+      renderizarCronograma();
+    });
+
+    // Concluir ou reabrir uma atividade.
+    container.addEventListener("cronograma:toggle", evento => {
+      const id = evento.detail?.id;
+
+      if (id === undefined || !window.ModuloCronograma?.concluir) {
+        return;
+      }
+
+      ModuloCronograma.concluir(dados, id);
+
+      salvarDados();
+      renderizarCronograma();
+    });
+
+    // Excluir uma atividade.
+    container.addEventListener("cronograma:delete", evento => {
+      const id = evento.detail?.id;
+
+      if (id === undefined) return;
+
+      if (!confirm("Deseja excluir esta atividade?")) {
+        return;
+      }
+
+      if (window.ModuloCronograma?.remover) {
+        ModuloCronograma.remover(dados, id);
+      } else {
+        dados.atividades = dados.atividades.filter(
+          atividade => String(atividade.id) !== String(id)
+        );
+      }
+
+      salvarDados();
+      renderizarCronograma();
+    });
   }
-
-  container.dataset.cronogramaIntegrado = "1";
-
-  // Navegação entre semanas
-  container.addEventListener("cronograma:refresh", () => {
-    renderizarCronograma();
-  });
-
-  // Cadastro e edição
-  container.addEventListener("cronograma:save", evento => {
-    const formulario = evento.detail || {};
-
-    const id = formulario.id || gerarId("atividade");
-
-    const existente = dados.atividades.find(
-      atividade => String(atividade.id) === String(id)
-    );
-
-    const atividade = {
-      id,
-      titulo: String(formulario.titulo || "").trim(),
-      concurso: String(formulario.concurso || "").trim(),
-      disciplina: String(formulario.disciplina || "").trim(),
-      data: String(formulario.data || ""),
-      horario: String(formulario.horario || ""),
-      duracao: Number(formulario.duracao) || 0,
-      observacoes: String(formulario.observacoes || "").trim(),
-      concluida: existente ? Boolean(existente.concluida) : false,
-      criadaEm: existente?.criadaEm || new Date().toISOString()
-    };
-
-    if (!atividade.titulo || !atividade.data) {
-      alert("Preencha o título e a data da atividade.");
-      return;
-    }
-
-    if (existente) {
-      Object.assign(existente, atividade);
-    } else {
-      ModuloCronograma.adicionar(dados, atividade);
-    }
-
-    salvarDados();
-    atualizarAplicacao();
-  });
-
-  // Concluir ou reabrir
-  container.addEventListener("cronograma:toggle", evento => {
-    const id = evento.detail?.id;
-
-    ModuloCronograma.concluir(dados, id);
-
-    salvarDados();
-    atualizarAplicacao();
-  });
-
-  // Excluir
-  container.addEventListener("cronograma:delete", evento => {
-    const id = evento.detail?.id;
-
-    if (!confirm("Deseja excluir esta atividade?")) {
-      return;
-    }
-
-    ModuloCronograma.remover(dados, id);
-
-    salvarDados();
-    atualizarAplicacao();
-  });
-}
 
   /* =========================================================
      FLASHCARDS
