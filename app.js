@@ -30,9 +30,18 @@
     "direito constitucional": "direito_constitucional",
     "lingua portuguesa": "lingua_portuguesa",
     "portugues": "lingua_portuguesa",
-    "raciocinio logico": "raciocinio_logico",
-    "raciocinio logico matematico": "raciocinio_logico",
-    "matematica e raciocinio logico": "raciocinio_logico",
+    "raciocinio logico": "matematica_raciocinio_logico",
+    "raciocinio logico matematico": "matematica_raciocinio_logico",
+    "matematica e raciocinio logico": "matematica_raciocinio_logico",
+    "informatica": "informatica",
+    "nocoes de administracao publica": "nocoes_administracao_publica",
+    "administracao publica": "nocoes_administracao_publica",
+    "administracao geral": "administracao_geral",
+    "gestao estrategica": "gestao_estrategica",
+    "comportamento organizacional": "comportamento_organizacional",
+    "administracao de materiais e logistica": "materiais_logistica_contratos",
+    "gestao e fiscalizacao de contratos": "materiais_logistica_contratos",
+    "etica no servico publico": "etica_servico_publico",
     "governanca de ti": "governanca_ti",
     "governanca de ti e controles": "governanca_ti",
     "legislacao lgpd": "legislacao_lgpd_licitacoes",
@@ -55,13 +64,143 @@
     "pratica do cargo 402": "pratica_cargo_402"
   };
 
+  const GRADE_CETESB_TECNICO = [
+    {
+      nome: "Língua Portuguesa",
+      bloco: "Conhecimentos básicos (peso 1)",
+      questoesEdital: 10,
+      resumo: "Leitura, interpretação, coesão, coerência, sintaxe e concordância (FCC).",
+      topicos: [
+        "Compreensão e interpretação de textos",
+        "Morfossintaxe e pontuação",
+        "Concordância e regência",
+        "Crase e colocação pronominal"
+      ]
+    },
+    {
+      nome: "Matemática e Raciocínio Lógico",
+      bloco: "Conhecimentos básicos (peso 1)",
+      questoesEdital: 10,
+      resumo: "Resolução de problemas, lógica proposicional, proporções e análise quantitativa.",
+      topicos: [
+        "Razão, proporção e regra de três",
+        "Porcentagem e matemática financeira básica",
+        "Lógica proposicional e argumentação",
+        "Probabilidade e estatística descritiva"
+      ]
+    },
+    {
+      nome: "Informática",
+      bloco: "Conhecimentos básicos (peso 1)",
+      questoesEdital: 5,
+      resumo: "Sistemas operacionais, suítes de escritório, redes, nuvem e segurança no cotidiano.",
+      topicos: [
+        "Windows e Linux (conceitos)",
+        "Editores de texto e planilhas",
+        "Navegadores, e-mail e nuvem",
+        "Segurança da informação e backup"
+      ]
+    },
+    {
+      nome: "Noções de Administração Pública",
+      bloco: "Conhecimentos básicos (peso 1)",
+      questoesEdital: 5,
+      resumo: "Organização do Estado, reforma administrativa, transparência e serviços públicos.",
+      topicos: [
+        "Modelos de administração pública",
+        "Organização administrativa",
+        "Controle e accountability",
+        "Governo digital e transparência"
+      ]
+    },
+    {
+      nome: "Direito Administrativo",
+      bloco: "Conhecimentos específicos (peso 2)",
+      questoesEdital: null,
+      resumo: "Regime jurídico administrativo, atos, poderes, agentes, serviços e controle.",
+      topicos: [
+        "Princípios e regime jurídico",
+        "Atos administrativos e poderes",
+        "Agentes públicos e responsabilidade civil",
+        "Licitações e contratos (Lei 14.133/2021)"
+      ]
+    },
+    {
+      nome: "Administração Geral",
+      bloco: "Conhecimentos específicos (peso 2)",
+      questoesEdital: null,
+      resumo: "Funções administrativas, estruturas organizacionais, processos e tomada de decisão.",
+      topicos: [
+        "PODC (planejamento, organização, direção e controle)",
+        "Desenho organizacional e departamentalização",
+        "Gestão de processos e melhoria contínua",
+        "Qualidade e indicadores"
+      ]
+    },
+    {
+      nome: "Gestão Estratégica",
+      bloco: "Conhecimentos específicos (peso 2)",
+      questoesEdital: null,
+      resumo: "Planejamento estratégico, diagnóstico institucional, alinhamento e execução.",
+      topicos: [
+        "Análise ambiental (SWOT, PESTEL)",
+        "BSC e indicadores (KPIs/OKRs)",
+        "Cadeia de valor e formulação estratégica",
+        "Monitoramento e avaliação de planos"
+      ]
+    },
+    {
+      nome: "Gestão de Pessoas",
+      bloco: "Conhecimentos específicos (peso 2)",
+      questoesEdital: null,
+      resumo: "Políticas de desenvolvimento, desempenho, retenção e liderança em equipes.",
+      topicos: [
+        "Dimensionamento e captação",
+        "Avaliação de desempenho e competências",
+        "Educação corporativa e clima",
+        "Motivação e liderança"
+      ]
+    },
+    {
+      nome: "Comportamento Organizacional",
+      bloco: "Conhecimentos específicos (peso 2)",
+      questoesEdital: null,
+      resumo: "Dinâmica individual e grupal, cultura organizacional, comunicação e conflitos.",
+      topicos: [
+        "Cultura e clima organizacional",
+        "Comunicação interna e feedback",
+        "Negociação e gestão de conflitos",
+        "Tomada de decisão em grupos"
+      ]
+    },
+    {
+      nome: "Administração de Materiais e Logística",
+      bloco: "Conhecimentos específicos (peso 2)",
+      questoesEdital: null,
+      resumo: "Gestão de estoques, compras, cadeia de suprimentos, fiscalização e contratos.",
+      topicos: [
+        "Classificação ABC e controle de estoques",
+        "Armazenagem, recebimento e distribuição",
+        "Gestão e fiscalização de contratos",
+        "Sustentabilidade e logística reversa"
+      ]
+    },
+    {
+      nome: "Ética no Serviço Público",
+      bloco: "Conhecimentos específicos (peso 2)",
+      questoesEdital: null,
+      resumo: "Deveres funcionais, prevenção de conflito de interesses e integridade pública.",
+      topicos: [
+        "Princípios éticos e moralidade",
+        "Conflito de interesses e sigilo",
+        "Código de ética profissional",
+        "Programa de integridade e ouvidoria"
+      ]
+    }
+  ];
+
   const GRADE_PADRAO_POR_CONCURSO = {
-    "cetesb-tecnico-2026": [
-      "Língua Portuguesa",
-      "Raciocínio Lógico",
-      "Direito Administrativo",
-      "Direito Constitucional"
-    ],
+    "cetesb-tecnico-2026": GRADE_CETESB_TECNICO,
     "cetesb-ti-2026": [
       "Governança de TI",
       "Banco de Dados & SQL",
@@ -159,7 +298,7 @@
     return ALIASES_DISCIPLINA[semRuido] || semRuido || limpo;
   }
 
-  function combinarDisciplinaComMapa(mapa, nome, materiais = []) {
+  function combinarDisciplinaComMapa(mapa, nome, materiais = [], meta = null) {
     const rotulo = String(nome || "Geral").trim() || "Geral";
     const chave = chaveDisciplinaFlexivel(rotulo);
 
@@ -168,12 +307,25 @@
       alvo = {
         nome: rotulo,
         chave,
+        bloco: meta?.bloco || "",
+        questoesEdital: meta?.questoesEdital ?? null,
+        resumoPadrao: meta?.resumo || "",
+        topicosPadrao: normalizarArray(meta?.topicos),
         materiais: [],
         vinculadas: [],
         gerais: [],
         externas: []
       };
       mapa.set(chave, alvo);
+    } else if (meta) {
+      if (!alvo.bloco && meta.bloco) alvo.bloco = meta.bloco;
+      if (alvo.questoesEdital == null && meta.questoesEdital != null) {
+        alvo.questoesEdital = meta.questoesEdital;
+      }
+      if (!alvo.resumoPadrao && meta.resumo) alvo.resumoPadrao = meta.resumo;
+      if (!alvo.topicosPadrao.length && normalizarArray(meta.topicos).length) {
+        alvo.topicosPadrao = normalizarArray(meta.topicos);
+      }
     }
 
     if (Array.isArray(materiais) && materiais.length) {
@@ -492,8 +644,8 @@
       if (typeof d === "string") {
         combinarDisciplinaComMapa(mapa, d);
       } else if (ehObjetoPlano(d)) {
-        const mats = normalizarArray(d.materiais).concat(normalizarArray(d.topicos));
-        combinarDisciplinaComMapa(mapa, d.nome || d.titulo || "Geral", mats);
+        const mats = normalizarArray(d.materiais).concat(normalizarArray(d.materiaisExtras));
+        combinarDisciplinaComMapa(mapa, d.nome || d.titulo || "Geral", mats, d);
       }
     });
 
@@ -598,8 +750,18 @@
     if (detalhe) {
       itens.push({
         titulo: `Conteúdo programático — ${disciplinaObj.nome}`,
+        bloco: disciplinaObj.bloco || "",
+        questoesEdital: disciplinaObj.questoesEdital ?? null,
         resumo: typeof detalhe === "string" ? detalhe : detalhe.resumo || "",
         pontos: Array.isArray(detalhe?.topicos) ? detalhe.topicos : []
+      });
+    } else if (disciplinaObj.resumoPadrao || disciplinaObj.topicosPadrao?.length) {
+      itens.push({
+        titulo: `Conteúdo programático — ${disciplinaObj.nome}`,
+        bloco: disciplinaObj.bloco || "",
+        questoesEdital: disciplinaObj.questoesEdital ?? null,
+        resumo: disciplinaObj.resumoPadrao || "",
+        pontos: disciplinaObj.topicosPadrao || []
       });
     }
     itens.push(...materiais);
@@ -630,10 +792,15 @@
         const titulo = item.titulo || item.nome || `Material ${idx + 1}`;
         const texto = item.resumo || item.conteudo || item.descricao || "";
         const pontos = normalizarArray(item.pontos);
+        const metaExtra = [
+          item.bloco ? esc(item.bloco) : "",
+          item.questoesEdital != null ? `${esc(item.questoesEdital)} questões no edital` : ""
+        ].filter(Boolean).join(" · ");
 
         return `
           <article class="card material-card">
             <h3>${esc(titulo)}</h3>
+            ${metaExtra ? `<p class="concurso-meta" style="margin-bottom: 6px;">${metaExtra}</p>` : ""}
             ${texto ? `<p>${esc(texto)}</p>` : ""}
             ${
               pontos.length
