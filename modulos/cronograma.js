@@ -1,4 +1,3 @@
-
 /* =========================================================
    ESTUDEI CONCURSO
    MÓDULO: PLANEJADOR SEMANAL
@@ -35,7 +34,6 @@ window.ModuloCronograma = (() => {
     })[caractere]);
   }
 
-  // Interpreta datas ISO como datas locais, sem deslocamento de fuso.
   function dataLocal(valor) {
     if (valor instanceof Date) {
       return new Date(
@@ -46,7 +44,6 @@ window.ModuloCronograma = (() => {
     }
 
     const texto = String(valor ?? "").trim();
-
     const iso = texto.match(/^(\d{4})-(\d{2})-(\d{2})$/);
 
     if (iso) {
@@ -161,7 +158,6 @@ window.ModuloCronograma = (() => {
 
     const atividadesSemana = lista.filter(atividade => {
       const data = dataISO(atividade.data);
-
       return data && data >= inicio && data <= fim;
     });
 
@@ -172,8 +168,7 @@ window.ModuloCronograma = (() => {
     const pendentes = atividadesSemana.length - concluidas;
 
     const minutos = atividadesSemana.reduce(
-      (total, atividade) =>
-        total + (Number(atividade.duracao) || 0),
+      (total, atividade) => total + (Number(atividade.duracao) || 0),
       0
     );
 
@@ -195,9 +190,7 @@ window.ModuloCronograma = (() => {
       const tarefas = atividadesSemana
         .filter(atividade => dataISO(atividade.data) === data)
         .sort((a, b) =>
-          String(a.horario || "").localeCompare(
-            String(b.horario || "")
-          )
+          String(a.horario || "").localeCompare(String(b.horario || ""))
         );
 
       const cards = tarefas.length
@@ -291,9 +284,7 @@ window.ModuloCronograma = (() => {
         <section class="plan-day ${data === hoje ? "is-today" : ""}">
           <header class="plan-day-header">
             <span>${nome}</span>
-            <strong>${formatarData(data, {
-              day: "2-digit"
-            })}</strong>
+            <strong>${formatarData(data, { day: "2-digit" })}</strong>
           </header>
 
           <div class="plan-day-content">
@@ -631,6 +622,7 @@ window.ModuloCronograma = (() => {
       if (evento.target.id !== "planActivityForm") return;
 
       evento.preventDefault();
+      evento.stopPropagation();
 
       const formulario = evento.target;
 
@@ -640,29 +632,14 @@ window.ModuloCronograma = (() => {
         new FormData(formulario).entries()
       );
 
-      formularioDados.titulo = String(
-        formularioDados.titulo || ""
-      ).trim();
-
-      formularioDados.duracao = Math.max(
-        0,
-        Number(formularioDados.duracao) || 0
-      );
-
-      formularioDados.concurso = String(
-        formularioDados.concurso || ""
-      ).trim();
-
-      formularioDados.disciplina = String(
-        formularioDados.disciplina || ""
-      ).trim();
-
-      formularioDados.observacoes = String(
-        formularioDados.observacoes || ""
-      ).trim();
+      formularioDados.titulo = String(formularioDados.titulo || "").trim();
+      formularioDados.duracao = Math.max(0, Number(formularioDados.duracao) || 0);
+      formularioDados.concurso = String(formularioDados.concurso || "").trim();
+      formularioDados.disciplina = String(formularioDados.disciplina || "").trim();
+      formularioDados.observacoes = String(formularioDados.observacoes || "").trim();
 
       emitirEvento("save", formularioDados);
-    });
+    }, true);
 
     container.addEventListener("change", evento => {
       if (
@@ -673,7 +650,6 @@ window.ModuloCronograma = (() => {
       }
     });
 
-    // Fecha o modal ao pressionar ESC.
     container.addEventListener("keydown", evento => {
       if (evento.key === "Escape") {
         fecharFormulario();
@@ -698,21 +674,18 @@ window.ModuloCronograma = (() => {
     formulario.elements.concurso.value = atividade?.concurso || "";
     formulario.elements.disciplina.value = atividade?.disciplina || "";
 
-    formulario.elements.data.value =
-      atividade?.data
-        ? dataISO(atividade.data)
-        : data || dataISO(new Date());
+    formulario.elements.data.value = atividade?.data
+      ? dataISO(atividade.data)
+      : data || dataISO(new Date());
 
     formulario.elements.horario.value = atividade?.horario || "";
     formulario.elements.duracao.value = atividade?.duracao || "";
-    formulario.elements.observacoes.value =
-      atividade?.observacoes || "";
+    formulario.elements.observacoes.value = atividade?.observacoes || "";
 
     containerAtual.querySelector("#planModalTitle").textContent =
       atividade ? "Editar atividade" : "Nova atividade";
 
     modal.hidden = false;
-
     formulario.elements.titulo.focus();
   }
 
@@ -738,9 +711,7 @@ window.ModuloCronograma = (() => {
       containerAtual.querySelector("#planFilterSubject")?.value || "";
 
     containerAtual.querySelectorAll(".plan-card").forEach(card => {
-      const atividade = obterAtividadePorId(
-        card.dataset.atividadeId
-      );
+      const atividade = obterAtividadePorId(card.dataset.atividadeId);
 
       const visivel = Boolean(
         atividade &&
@@ -752,12 +723,10 @@ window.ModuloCronograma = (() => {
     });
 
     containerAtual.querySelectorAll(".plan-day").forEach(dia => {
-      const cardsVisiveis = [
-        ...dia.querySelectorAll(".plan-card")
-      ].some(card => !card.hidden);
-
+      const cardsVisiveis = [...dia.querySelectorAll(".plan-card")].some(
+        card => !card.hidden
+      );
       const possuiCards = dia.querySelector(".plan-card");
-
       const vazio = dia.querySelector(".plan-empty-day");
 
       if (vazio) {
@@ -777,15 +746,13 @@ window.ModuloCronograma = (() => {
       dados.atividades = [];
     }
 
-    const titulo = String(
-      novaAtividade.titulo || ""
-    ).trim();
-
+    const titulo = String(novaAtividade.titulo || "").trim();
     const data = dataISO(novaAtividade.data);
 
     if (!titulo || !data) return false;
 
-    const id = novaAtividade.id ||
+    const id =
+      novaAtividade.id ||
       `atividade-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
     const existe = dados.atividades.some(
@@ -819,7 +786,6 @@ window.ModuloCronograma = (() => {
     if (!atividade) return false;
 
     atividade.concluida = !atividade.concluida;
-
     return true;
   }
 
@@ -845,5 +811,4 @@ window.ModuloCronograma = (() => {
     concluir,
     remover
   };
-
 })();
