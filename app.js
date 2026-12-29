@@ -1,7 +1,7 @@
 
 /* =========================================================
    ESTUDEI CONCURSO
-   Aplicação principal
+   APLICAÇÃO PRINCIPAL
 ========================================================= */
 
 (() => {
@@ -57,19 +57,17 @@
   function carregarDados() {
     let dadosCarregados = null;
 
-    // Primeiro tenta carregar pelo StorageService.
     try {
       if (window.StorageService?.carregar) {
         dadosCarregados = window.StorageService.carregar();
       }
     } catch (erro) {
       console.warn(
-        "StorageService não conseguiu carregar. Tentando localStorage:",
+        "Erro no StorageService. Tentando localStorage:",
         erro
       );
     }
 
-    // Se não conseguiu, tenta o armazenamento local.
     if (
       !dadosCarregados ||
       typeof dadosCarregados !== "object" ||
@@ -79,7 +77,7 @@
         const salvo = localStorage.getItem(CHAVE_DADOS);
         dadosCarregados = salvo ? JSON.parse(salvo) : {};
       } catch (erro) {
-        console.error("Erro ao carregar dados locais:", erro);
+        console.error("Erro ao carregar dados:", erro);
         dadosCarregados = {};
       }
     }
@@ -114,12 +112,11 @@
   function salvarDados() {
     const conteudo = JSON.stringify(dados);
 
-    // Primeiro tenta salvar pelo StorageService.
     try {
       if (window.StorageService?.salvar) {
         const resultado = window.StorageService.salvar(dados);
 
-        if (resultado === true) {
+        if (resultado !== false) {
           return true;
         }
       }
@@ -130,7 +127,6 @@
       );
     }
 
-    // Alternativa: armazenamento local do navegador.
     try {
       localStorage.setItem(CHAVE_DADOS, conteudo);
       return true;
@@ -156,7 +152,9 @@
         concurso => String(concurso.id) === String(item.id)
       );
 
-      if (!existe) dados.concursos.push({ ...item });
+      if (!existe) {
+        dados.concursos.push({ ...item });
+      }
     });
   }
 
@@ -166,7 +164,9 @@
         card => String(card.id) === String(item.id)
       );
 
-      if (!existe) dados.flashcards.push({ ...item });
+      if (!existe) {
+        dados.flashcards.push({ ...item });
+      }
     });
   }
 
@@ -177,11 +177,15 @@
 
     const correta = questao?.correta;
 
-    if (typeof correta === "number") return correta;
+    if (typeof correta === "number") {
+      return correta;
+    }
 
     const valor = String(correta ?? "").trim();
 
-    if (/^[0-9]+$/.test(valor)) return Number(valor);
+    if (/^[0-9]+$/.test(valor)) {
+      return Number(valor);
+    }
 
     return ["A", "B", "C", "D", "E"].indexOf(
       valor.toUpperCase()
@@ -236,16 +240,20 @@
 
   function configurarNavegacao() {
     document.querySelectorAll("[data-section]").forEach(botao => {
-      botao.addEventListener("click", () => {
+      botao.addEventListener("click", evento => {
+        evento.preventDefault();
         abrirSecao(botao.dataset.section);
       });
     });
 
     const menuToggle = elemento("menuToggle");
+
     const sidebar =
       elemento("sidebar") || elemento("gmailSidebar");
 
-    menuToggle?.addEventListener("click", () => {
+    menuToggle?.addEventListener("click", evento => {
+      evento.preventDefault();
+
       sidebar?.classList.toggle("open");
 
       menuToggle.setAttribute(
@@ -299,7 +307,11 @@
       elemento("sidebar") || elemento("gmailSidebar");
 
     sidebar?.classList.remove("open");
-    elemento("menuToggle")?.setAttribute("aria-expanded", "false");
+
+    elemento("menuToggle")?.setAttribute(
+      "aria-expanded",
+      "false"
+    );
 
     atualizarSecao(id);
   }
@@ -325,6 +337,7 @@
 
   function configurarData() {
     const campo = elemento("currentDate");
+
     if (!campo) return;
 
     campo.textContent = new Intl.DateTimeFormat("pt-BR", {
@@ -387,12 +400,18 @@
   function configurarConcursos() {
     elemento("addConcurso")?.addEventListener(
       "click",
-      adicionarConcurso
+      evento => {
+        evento.preventDefault();
+        adicionarConcurso();
+      }
     );
 
     elemento("acaoPrincipal")?.addEventListener(
       "click",
-      adicionarConcurso
+      evento => {
+        evento.preventDefault();
+        adicionarConcurso();
+      }
     );
 
     elemento("buscaConcurso")?.addEventListener(
@@ -414,16 +433,21 @@
 
         if (!botao) return;
 
+        evento.preventDefault();
+
         const id =
           botao.dataset.removerConcurso || botao.dataset.id;
 
-        if (id !== undefined) removerConcurso(id);
+        if (id !== undefined) {
+          removerConcurso(id);
+        }
       }
     );
   }
 
   function adicionarConcurso() {
     const nome = prompt("Nome do concurso:");
+
     if (!nome?.trim()) return;
 
     const orgao = prompt("Órgão responsável:") || "";
@@ -463,12 +487,17 @@
       dados.concursos.push(novo);
     }
 
-    salvarDados();
-    atualizarAplicacao();
+    if (salvarDados()) {
+      atualizarAplicacao();
+    }
   }
 
   function removerConcurso(id) {
-    if (!confirm("Deseja realmente remover este concurso?")) return;
+    if (!confirm("Deseja realmente remover este concurso?")) {
+      return;
+    }
+
+    const anteriores = [...dados.concursos];
 
     if (window.ModuloConcursos?.remover) {
       ModuloConcursos.remover(dados, id);
@@ -478,7 +507,10 @@
       );
     }
 
-    salvarDados();
+    if (!salvarDados()) {
+      dados.concursos = anteriores;
+    }
+
     atualizarAplicacao();
   }
 
@@ -487,7 +519,8 @@
       elemento("buscaConcurso")?.value || ""
     ).toLowerCase();
 
-    const prioridade = elemento("filtroPrioridade")?.value || "";
+    const prioridade =
+      elemento("filtroPrioridade")?.value || "";
 
     const filtrados = dados.concursos.filter(concurso => {
       const texto = [
@@ -541,8 +574,10 @@
 
     dados.concursos.forEach(concurso => {
       const option = document.createElement("option");
+
       option.value = concurso.id;
       option.textContent = obterRotuloConcurso(concurso);
+
       filtroConcurso.appendChild(option);
     });
 
@@ -564,8 +599,10 @@
 
     disciplinas.forEach(disciplina => {
       const option = document.createElement("option");
+
       option.value = disciplina;
       option.textContent = disciplina;
+
       filtroDisciplina.appendChild(option);
     });
 
@@ -606,7 +643,9 @@
       !Number.isInteger(alternativa) ||
       alternativa < 0 ||
       alternativa >= questao.alternativas.length
-    ) return;
+    ) {
+      return;
+    }
 
     if (!window.ModuloQuestoes?.responder) return;
 
@@ -616,6 +655,13 @@
     );
 
     if (!resultado?.valido) return;
+
+    const estadoAnterior = {
+      respondida: questao.respondida,
+      respostaSelecionada: questao.respostaSelecionada,
+      historico: { ...dados.historico },
+      resposta: dados.respostas[questao.id]
+    };
 
     questao.respondida = true;
     questao.respostaSelecionada = alternativa;
@@ -634,7 +680,20 @@
         (Number(dados.historico.acertos) || 0) + 1;
     }
 
-    salvarDados();
+    if (!salvarDados()) {
+      questao.respondida = estadoAnterior.respondida;
+      questao.respostaSelecionada =
+        estadoAnterior.respostaSelecionada;
+
+      dados.historico = estadoAnterior.historico;
+
+      if (estadoAnterior.resposta) {
+        dados.respostas[questao.id] = estadoAnterior.resposta;
+      } else {
+        delete dados.respostas[questao.id];
+      }
+    }
+
     atualizarAplicacao();
   }
 
@@ -646,18 +705,23 @@
     elemento("simuladosContainer")?.addEventListener(
       "click",
       evento => {
-        if (evento.target.closest("#novoSimulado")) {
-          adicionarSimulado();
-        }
+        const botao = evento.target.closest("#novoSimulado");
+
+        if (!botao) return;
+
+        evento.preventDefault();
+        adicionarSimulado();
       }
     );
   }
 
   function adicionarSimulado() {
     const nome = prompt("Nome do simulado:");
+
     if (!nome?.trim()) return;
 
     const informada = prompt("Quantidade de questões:", "20");
+
     if (informada === null) return;
 
     const quantidade = Number(informada);
@@ -680,8 +744,9 @@
       dados.simulados.push(novo);
     }
 
-    salvarDados();
-    atualizarAplicacao();
+    if (salvarDados()) {
+      atualizarAplicacao();
+    }
   }
 
   /* =========================================================
@@ -697,84 +762,115 @@
 
     container.dataset.cronogramaIntegrado = "1";
 
-    // Atualiza a visualização do cronograma.
+    // Atualizar semana.
     container.addEventListener("cronograma:refresh", () => {
       renderizarCronograma();
     });
 
-    // Cadastro e edição de atividades.
+    // Salvar ou editar atividade.
     container.addEventListener("cronograma:save", evento => {
       const formulario = evento.detail || {};
 
-      const id = formulario.id || gerarId("atividade");
+      const titulo = String(formulario.titulo || "").trim();
+      const data = String(formulario.data || "").trim();
 
-      const existente = dados.atividades.find(
-        atividade => String(atividade.id) === String(id)
-      );
-
-      const atividade = {
-        id,
-        titulo: String(formulario.titulo || "").trim(),
-        concurso: String(formulario.concurso || "").trim(),
-        disciplina: String(formulario.disciplina || "").trim(),
-        data: String(formulario.data || ""),
-        horario: String(formulario.horario || ""),
-        duracao: Number(formulario.duracao) || 0,
-        observacoes: String(formulario.observacoes || "").trim(),
-        concluida: existente ? Boolean(existente.concluida) : false,
-        criadaEm: existente?.criadaEm || new Date().toISOString()
-      };
-
-      if (!atividade.titulo || !atividade.data) {
+      if (!titulo || !data) {
         alert("Preencha o título e a data da atividade.");
         return;
       }
 
-      if (existente) {
-        Object.assign(existente, atividade);
-      } else if (window.ModuloCronograma?.adicionar) {
-        ModuloCronograma.adicionar(dados, atividade);
+      const id = formulario.id || gerarId("atividade");
+
+      const indice = dados.atividades.findIndex(
+        atividade => String(atividade.id) === String(id)
+      );
+
+      const atividadeAnterior =
+        indice >= 0
+          ? { ...dados.atividades[indice] }
+          : null;
+
+      const atividade = {
+        id,
+        titulo,
+        concurso: String(formulario.concurso || "").trim(),
+        disciplina: String(formulario.disciplina || "").trim(),
+        data,
+        horario: String(formulario.horario || ""),
+        duracao: Number(formulario.duracao) || 0,
+        observacoes: String(formulario.observacoes || "").trim(),
+        concluida: atividadeAnterior
+          ? Boolean(atividadeAnterior.concluida)
+          : false,
+        criadaEm: atividadeAnterior?.criadaEm ||
+          new Date().toISOString()
+      };
+
+      if (indice >= 0) {
+        dados.atividades[indice] = atividade;
       } else {
         dados.atividades.push(atividade);
       }
 
-      salvarDados();
-      renderizarCronograma();
-    });
+      const salvou = salvarDados();
 
-    // Concluir ou reabrir uma atividade.
-    container.addEventListener("cronograma:toggle", evento => {
-      const id = evento.detail?.id;
+      if (!salvou) {
+        if (indice >= 0) {
+          dados.atividades[indice] = atividadeAnterior;
+        } else {
+          dados.atividades = dados.atividades.filter(
+            item => String(item.id) !== String(id)
+          );
+        }
 
-      if (id === undefined || !window.ModuloCronograma?.concluir) {
+        renderizarCronograma();
         return;
       }
 
-      ModuloCronograma.concluir(dados, id);
-
-      salvarDados();
       renderizarCronograma();
     });
 
-    // Excluir uma atividade.
+    // Concluir ou reabrir atividade.
+    container.addEventListener("cronograma:toggle", evento => {
+      const id = evento.detail?.id;
+
+      if (id === undefined) return;
+
+      const atividade = dados.atividades.find(
+        item => String(item.id) === String(id)
+      );
+
+      if (!atividade) return;
+
+      const estadoAnterior = atividade.concluida;
+
+      atividade.concluida = !atividade.concluida;
+
+      if (!salvarDados()) {
+        atividade.concluida = estadoAnterior;
+      }
+
+      renderizarCronograma();
+    });
+
+    // Excluir atividade.
     container.addEventListener("cronograma:delete", evento => {
       const id = evento.detail?.id;
 
       if (id === undefined) return;
 
-      if (!confirm("Deseja excluir esta atividade?")) {
-        return;
+      if (!confirm("Deseja excluir esta atividade?")) return;
+
+      const atividadesAnteriores = [...dados.atividades];
+
+      dados.atividades = dados.atividades.filter(
+        atividade => String(atividade.id) !== String(id)
+      );
+
+      if (!salvarDados()) {
+        dados.atividades = atividadesAnteriores;
       }
 
-      if (window.ModuloCronograma?.remover) {
-        ModuloCronograma.remover(dados, id);
-      } else {
-        dados.atividades = dados.atividades.filter(
-          atividade => String(atividade.id) !== String(id)
-        );
-      }
-
-      salvarDados();
       renderizarCronograma();
     });
   }
@@ -785,25 +881,30 @@
 
   function configurarFlashcards() {
     const container = elemento("flashcardsContainer");
+
     if (!container) return;
 
     container.addEventListener("click", evento => {
       if (evento.target.closest("#addFlashcard")) {
+        evento.preventDefault();
         adicionarFlashcard();
         return;
       }
 
       if (evento.target.closest("#virarFlashcard")) {
+        evento.preventDefault();
         window.ModuloFlashcards?.virar?.(dados.flashcards);
         return;
       }
 
       if (evento.target.closest("#flashcardAnterior")) {
+        evento.preventDefault();
         window.ModuloFlashcards?.navegar?.(-1, dados.flashcards);
         return;
       }
 
       if (evento.target.closest("#flashcardProximo")) {
+        evento.preventDefault();
         window.ModuloFlashcards?.navegar?.(1, dados.flashcards);
       }
     });
@@ -811,9 +912,11 @@
 
   function adicionarFlashcard() {
     const pergunta = prompt("Digite a pergunta:");
+
     if (!pergunta?.trim()) return;
 
     const resposta = prompt("Digite a resposta:");
+
     if (!resposta?.trim()) return;
 
     const disciplina = prompt("Disciplina (opcional):") || "";
@@ -831,8 +934,9 @@
       dados.flashcards.push(novo);
     }
 
-    salvarDados();
-    renderizarFlashcards();
+    if (salvarDados()) {
+      renderizarFlashcards();
+    }
   }
 
   /* =========================================================
@@ -851,16 +955,16 @@
       const segundos = Number(evento.detail?.segundos) || 0;
       const modo = evento.detail?.modo;
 
-      // Apenas ciclos de estudo entram no total estudado.
       if (modo !== "estudo" || segundos <= 0) return;
 
       dados.historico.segundosEstudados =
         (Number(dados.historico.segundosEstudados) || 0) +
         segundos;
 
-      salvarDados();
-      atualizarDashboard();
-      atualizarProgresso();
+      if (salvarDados()) {
+        atualizarDashboard();
+        atualizarProgresso();
+      }
     });
   }
 
@@ -871,7 +975,10 @@
   function configurarImportacaoExportacao() {
     elemento("btn-export-data")?.addEventListener(
       "click",
-      exportarDados
+      evento => {
+        evento.preventDefault();
+        exportarDados();
+      }
     );
 
     elemento("input-import-data")?.addEventListener(
@@ -882,6 +989,7 @@
 
   function exportarDados() {
     const conteudo = JSON.stringify(dados, null, 2);
+
     const arquivo = new Blob(
       [conteudo],
       { type: "application/json" }
@@ -891,6 +999,7 @@
     const link = document.createElement("a");
 
     link.href = url;
+
     link.download = `estudei-concurso-backup-${new Date()
       .toISOString().slice(0, 10)}.json`;
 
@@ -903,6 +1012,7 @@
 
   function importarDados(evento) {
     const arquivo = evento.target.files?.[0];
+
     if (!arquivo) return;
 
     const leitor = new FileReader();
@@ -925,6 +1035,8 @@
 
         if (!confirmado) return;
 
+        const dadosAnteriores = dados;
+
         dados = {
           concursos: normalizarArray(importado.concursos),
           questoes: normalizarArray(importado.questoes),
@@ -940,13 +1052,19 @@
           }
         };
 
-        salvarDados();
-        atualizarAplicacao();
-
-        alert("Dados importados com sucesso.");
+        if (salvarDados()) {
+          atualizarAplicacao();
+          alert("Dados importados com sucesso.");
+        } else {
+          dados = dadosAnteriores;
+          atualizarAplicacao();
+        }
       } catch (erro) {
         console.error("Erro na importação:", erro);
-        alert("Não foi possível importar o arquivo. Verifique o JSON.");
+
+        alert(
+          "Não foi possível importar o arquivo. Verifique o JSON."
+        );
       } finally {
         evento.target.value = "";
       }
