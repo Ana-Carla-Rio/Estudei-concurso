@@ -8,6 +8,7 @@
    - Histórico fiel ao total real (legado apenas quando sem respostas)
    - Grade própria por concurso (sem misturar editais)
    - Fallback automático de escopo quando Edital = 0
+   - Grade CETESB Técnico Administrativo alinhada ao Anexo III do Edital 02/2026
    - Classes visuais alinhadas ao components.css
 ========================================================= */
 
@@ -26,6 +27,7 @@
 
   const ALIASES_DISCIPLINA = {
     "direito administrativo": "direito_administrativo",
+    "nocoes de direito administrativo": "direito_administrativo",
     "legislacao direito administrativo": "direito_administrativo",
     "direito constitucional": "direito_constitucional",
     "lingua portuguesa": "lingua_portuguesa",
@@ -39,8 +41,8 @@
     "administracao geral": "administracao_geral",
     "gestao estrategica": "gestao_estrategica",
     "comportamento organizacional": "comportamento_organizacional",
-    "administracao de materiais e logistica": "materiais_logistica_contratos",
-    "gestao e fiscalizacao de contratos": "materiais_logistica_contratos",
+    "administracao de materiais e logistica": "administracao_materiais_logistica",
+    "gestao e fiscalizacao de contratos": "gestao_fiscalizacao_contratos",
     "etica no servico publico": "etica_servico_publico",
     "governanca de ti": "governanca_ti",
     "governanca de ti e controles": "governanca_ti",
@@ -67,134 +69,233 @@
   const GRADE_CETESB_TECNICO = [
     {
       nome: "Língua Portuguesa",
-      bloco: "Conhecimentos básicos (peso 1)",
+      bloco: "Conhecimentos básicos · 10 questões · peso 1",
       questoesEdital: 10,
-      resumo: "Leitura, interpretação, coesão, coerência, sintaxe e concordância (FCC).",
+      resumo: "Interpretação, gramática, relações de sentido e reescrita de estruturas. Conteúdo organizado conforme o Anexo III do Edital nº 02/2026.",
       topicos: [
-        "Compreensão e interpretação de textos",
-        "Morfossintaxe e pontuação",
-        "Concordância e regência",
-        "Crase e colocação pronominal"
+        "Ortografia e acentuação",
+        "Emprego do sinal indicativo de crase",
+        "Compreensão e interpretação de textos de gêneros variados",
+        "Relação do texto com seu contexto histórico",
+        "Denotação e conotação",
+        "Discurso direto, discurso indireto e discurso indireto livre",
+        "Intertextualidade",
+        "Figuras de linguagem",
+        "Morfossintaxe",
+        "Elementos estruturais e processos de formação de palavras",
+        "Sinonímia e antonímia",
+        "Pontuação",
+        "Pronomes",
+        "Concordância nominal e concordância verbal",
+        "Flexão nominal e flexão verbal",
+        "Vozes do verbo",
+        "Correlação de tempos e modos verbais",
+        "Regência nominal e regência verbal",
+        "Coordenação e subordinação",
+        "Conectivos",
+        "Redação: reconhecimento de frases corretas e incorretas; organização e reorganização de orações e períodos; equivalência e transformação de estruturas"
       ]
     },
     {
       nome: "Matemática e Raciocínio Lógico",
-      bloco: "Conhecimentos básicos (peso 1)",
+      bloco: "Conhecimentos básicos · 10 questões · peso 1",
       questoesEdital: 10,
-      resumo: "Resolução de problemas, lógica proposicional, proporções e análise quantitativa.",
+      resumo: "Resolução de situações-problema envolvendo operações, proporcionalidade, equações, medidas, tratamento da informação e raciocínio lógico.",
       topicos: [
-        "Razão, proporção e regra de três",
-        "Porcentagem e matemática financeira básica",
-        "Lógica proposicional e argumentação",
-        "Probabilidade e estatística descritiva"
+        "Adição, subtração, multiplicação e divisão com números racionais nas formas fracionária e decimal",
+        "Potenciação e radiciação com números racionais",
+        "Mínimo múltiplo comum (MMC) e máximo divisor comum (MDC)",
+        "Porcentagem e juros",
+        "Razão e proporção",
+        "Regra de três simples e composta",
+        "Equações de primeiro e segundo grau",
+        "Sistema de equações do primeiro grau com duas incógnitas",
+        "Grandezas e medidas: comprimento, área, massa, tempo, temperatura e capacidade",
+        "Tratamento da informação: interpretação de tabelas e gráficos",
+        "Estruturas lógicas",
+        "Lógicas de argumentação",
+        "Diagramas lógicos",
+        "Sequências",
+        "Princípio da regressão ou reversão"
       ]
     },
     {
       nome: "Informática",
-      bloco: "Conhecimentos básicos (peso 1)",
+      bloco: "Conhecimentos básicos · 5 questões · peso 1",
       questoesEdital: 5,
-      resumo: "Sistemas operacionais, suítes de escritório, redes, nuvem e segurança no cotidiano.",
+      resumo: "Informática aplicada ao trabalho: Windows 11, Microsoft 365, ferramentas Google, internet, segurança, proteção de dados e inteligência artificial.",
       topicos: [
-        "Windows e Linux (conceitos)",
-        "Editores de texto e planilhas",
-        "Navegadores, e-mail e nuvem",
-        "Segurança da informação e backup"
+        "Conceitos básicos de informática, hardware e software",
+        "Sistema operacional Microsoft Windows 11",
+        "Gerenciamento de arquivos e pastas",
+        "Microsoft Word 2024: criação, edição e formatação de documentos",
+        "Microsoft Excel 2024: planilhas, fórmulas e funções básicas, tabelas e gráficos",
+        "Microsoft PowerPoint 2024: criação, edição e formatação de apresentações",
+        "Navegadores: Google Chrome, Microsoft Edge e Mozilla Firefox",
+        "Correio eletrônico: Microsoft Outlook 2024",
+        "Armazenamento em nuvem: Microsoft OneDrive/Microsoft 365 e Google Drive/Google Workspace",
+        "Ferramentas de comunicação e compartilhamento: Microsoft Teams/Microsoft 365 e Google Meet/Google Workspace",
+        "Segurança da informação e proteção de dados",
+        "Senhas e autenticação",
+        "Phishing, vírus, malware e engenharia social",
+        "Backup e boas práticas de segurança no ambiente de trabalho",
+        "LGPD",
+        "Noções de inteligência artificial: ChatGPT, Microsoft Copilot e Google Gemini",
+        "Uso responsável de IA, privacidade, proteção de dados, verificação de informações e limitações das ferramentas"
       ]
     },
     {
       nome: "Noções de Administração Pública",
-      bloco: "Conhecimentos básicos (peso 1)",
+      bloco: "Conhecimentos básicos · 5 questões · peso 1",
       questoesEdital: 5,
-      resumo: "Organização do Estado, reforma administrativa, transparência e serviços públicos.",
+      resumo: "Organizações formais modernas, gestão pública e privada, princípios administrativos, desempenho e processos organizacionais.",
       topicos: [
-        "Modelos de administração pública",
-        "Organização administrativa",
-        "Controle e accountability",
-        "Governo digital e transparência"
+        "Características básicas das organizações formais modernas",
+        "Tipos de estrutura organizacional, natureza, finalidades e critérios de departamentalização",
+        "Evolução das Teorias das Organizações",
+        "Convergências e diferenças entre gestão pública e gestão privada",
+        "Princípios básicos da Administração Pública",
+        "Gestão de resultados na produção de serviços públicos",
+        "Comunicação na gestão pública e gestão de redes organizacionais",
+        "Gestão e avaliação de desempenho",
+        "Modelos de avaliação de desempenho",
+        "Processo organizacional: planejamento, direção, coordenação, comunicação, controle e avaliação",
+        "Gestão estratégica: planejamento estratégico, tático e operacional",
+        "Gestão de pessoas do quadro próprio e terceirizadas",
+        "Gestão por Processos",
+        "Gestão por Projetos",
+        "Gestão de contratos",
+        "Gestão da Qualidade: excelência nos serviços públicos",
+        "Motivação",
+        "Liderança",
+        "Tipos de decisão e processo decisório"
       ]
     },
     {
-      nome: "Direito Administrativo",
-      bloco: "Conhecimentos específicos (peso 2)",
+      nome: "Noções de Direito Administrativo",
+      bloco: "Conhecimentos específicos · prova com 30 questões · peso 2",
       questoesEdital: null,
-      resumo: "Regime jurídico administrativo, atos, poderes, agentes, serviços e controle.",
+      resumo: "Organização administrativa, atos administrativos, agentes públicos, regime jurídico-administrativo, princípios e poderes administrativos.",
       topicos: [
-        "Princípios e regime jurídico",
-        "Atos administrativos e poderes",
-        "Agentes públicos e responsabilidade civil",
-        "Licitações e contratos (Lei 14.133/2021)"
+        "Organização administrativa",
+        "Centralização, descentralização, concentração e desconcentração",
+        "Administração direta e indireta",
+        "Autarquias e fundações",
+        "Empresas públicas e sociedades de economia mista",
+        "Ato administrativo: conceito e requisitos",
+        "Atributos, classificação e espécies dos atos administrativos",
+        "Agentes públicos: cargo, emprego e função pública",
+        "Acumulação de cargos, empregos e funções",
+        "Regime jurídico-administrativo",
+        "Conceitos e princípios expressos e implícitos da Administração Pública",
+        "Poderes administrativos"
       ]
     },
     {
       nome: "Administração Geral",
-      bloco: "Conhecimentos específicos (peso 2)",
+      bloco: "Conhecimentos específicos · prova com 30 questões · peso 2",
       questoesEdital: null,
-      resumo: "Funções administrativas, estruturas organizacionais, processos e tomada de decisão.",
+      resumo: "Teoria Geral da Administração, principais abordagens, contribuições, tipos de organizações e funções administrativas.",
       topicos: [
-        "PODC (planejamento, organização, direção e controle)",
-        "Desenho organizacional e departamentalização",
-        "Gestão de processos e melhoria contínua",
-        "Qualidade e indicadores"
+        "Teoria Geral da Administração",
+        "Principais abordagens da Administração e suas contribuições",
+        "Tipos de organizações",
+        "Funções administrativas"
       ]
     },
     {
       nome: "Gestão Estratégica",
-      bloco: "Conhecimentos específicos (peso 2)",
+      bloco: "Conhecimentos específicos · prova com 30 questões · peso 2",
       questoesEdital: null,
-      resumo: "Planejamento estratégico, diagnóstico institucional, alinhamento e execução.",
+      resumo: "Fundamentos do planejamento estratégico e abordagens de formulação da estratégia organizacional.",
       topicos: [
-        "Análise ambiental (SWOT, PESTEL)",
-        "BSC e indicadores (KPIs/OKRs)",
-        "Cadeia de valor e formulação estratégica",
-        "Monitoramento e avaliação de planos"
+        "Fundamentos de planejamento estratégico",
+        "Abordagens básicas para formulação da estratégia",
+        "Os 5 P's da estratégia",
+        "Escolas de planejamento estratégico"
       ]
     },
     {
       nome: "Gestão de Pessoas",
-      bloco: "Conhecimentos específicos (peso 2)",
+      bloco: "Conhecimentos específicos · prova com 30 questões · peso 2",
       questoesEdital: null,
-      resumo: "Políticas de desenvolvimento, desempenho, retenção e liderança em equipes.",
+      resumo: "Conceitos, fases e sistemas de Gestão de Pessoas, qualidade de vida, recrutamento, seleção, capacitação e remuneração.",
       topicos: [
-        "Dimensionamento e captação",
-        "Avaliação de desempenho e competências",
-        "Educação corporativa e clima",
-        "Motivação e liderança"
+        "Conceitos fundamentais na Gestão de Pessoas",
+        "Fases da Gestão de Pessoas",
+        "Qualidade de Vida no Trabalho",
+        "Sistemas de Gestão de Pessoas",
+        "Recrutamento e seleção",
+        "Treinamento e Capacitação: objetivos e processos",
+        "Gestão de cargos e salários",
+        "Política salarial e de benefícios"
       ]
     },
     {
       nome: "Comportamento Organizacional",
-      bloco: "Conhecimentos específicos (peso 2)",
+      bloco: "Conhecimentos específicos · prova com 30 questões · peso 2",
       questoesEdital: null,
-      resumo: "Dinâmica individual e grupal, cultura organizacional, comunicação e conflitos.",
+      resumo: "Comportamento individual e coletivo nas organizações, diversidade, atitudes, cultura, clima e tomada de decisão.",
       topicos: [
-        "Cultura e clima organizacional",
-        "Comunicação interna e feedback",
-        "Negociação e gestão de conflitos",
-        "Tomada de decisão em grupos"
+        "Conceitos e definições de Comportamento Organizacional",
+        "Desenvolvimento e modelos de Comportamento Organizacional",
+        "Diversidade",
+        "Atitudes e satisfação",
+        "Emoções e sentimentos",
+        "Personalidade e valores",
+        "Percepção e tomada de decisão",
+        "Cultura Organizacional: principais definições e conceitos",
+        "Elementos da cultura organizacional",
+        "Clima Organizacional"
       ]
     },
     {
       nome: "Administração de Materiais e Logística",
-      bloco: "Conhecimentos específicos (peso 2)",
+      bloco: "Conhecimentos específicos · prova com 30 questões · peso 2",
       questoesEdital: null,
-      resumo: "Gestão de estoques, compras, cadeia de suprimentos, fiscalização e contratos.",
+      resumo: "Dimensionamento e controle de estoques, almoxarifado, compras, fornecedores, negociação e transportes.",
       topicos: [
-        "Classificação ABC e controle de estoques",
-        "Armazenagem, recebimento e distribuição",
+        "Principais conceitos e definições de Administração de Materiais e Logística",
+        "Dimensionamento e controle de estoques",
+        "Políticas de estoque e tipos de estoque",
+        "Métodos de análise de estoques",
+        "Custos de estoque e níveis de estoque",
+        "Tempo de pedido e estoque mínimo",
+        "Classificações de estoque",
+        "Curva ABC e definições de prioridade",
+        "Sistemas de Informação para controle de estoques",
+        "Operações de almoxarifado",
+        "Localização de SKU",
+        "Classificação e codificação de SKU",
+        "Inventário",
+        "Acondicionamento e manuseio de SKU",
+        "Administração de compras: funções e objetivos",
+        "Processo de aquisição de materiais",
+        "Seleção de fornecedores",
+        "Condições de compra e negociação",
+        "Noções básicas de gestão de transportes"
+      ]
+    },
+    {
+      nome: "Gestão e Fiscalização de Contratos",
+      bloco: "Conhecimentos específicos · prova com 30 questões · peso 2",
+      questoesEdital: null,
+      resumo: "Gestão e fiscalização de contratos e legislação aplicável às empresas estatais, conforme os artigos 28 a 90 da Lei nº 13.303/2016 e alterações.",
+      topicos: [
         "Gestão e fiscalização de contratos",
-        "Sustentabilidade e logística reversa"
+        "Lei nº 13.303/2016: artigos 28 a 90 e alterações",
+        "Estatuto jurídico da empresa pública",
+        "Estatuto jurídico da sociedade de economia mista",
+        "Estatuto jurídico das subsidiárias"
       ]
     },
     {
       nome: "Ética no Serviço Público",
-      bloco: "Conhecimentos específicos (peso 2)",
+      bloco: "Conhecimentos específicos · prova com 30 questões · peso 2",
       questoesEdital: null,
-      resumo: "Deveres funcionais, prevenção de conflito de interesses e integridade pública.",
+      resumo: "Estudo de ética no serviço público conforme o tópico expresso no conteúdo programático do edital.",
       topicos: [
-        "Princípios éticos e moralidade",
-        "Conflito de interesses e sigilo",
-        "Código de ética profissional",
-        "Programa de integridade e ouvidoria"
+        "Ética no serviço público"
       ]
     }
   ];
