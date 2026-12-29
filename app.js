@@ -6,7 +6,7 @@
    - Paleta pastel sem azul/lavanda
    - Origem de outras provas (DATAPREV / Avalia) isolada
    - Histórico fiel ao total real (legado apenas quando sem respostas)
-   - Disciplinas derivadas quando CETESB/TRT-4 estiverem sem grade
+   - Grade própria por concurso (sem misturar editais)
 ========================================================= */
 
 (() => {
@@ -51,6 +51,31 @@
     "redacao oficial": "redacao_oficial",
     "legislacao previdenciaria": "legislacao_previdenciaria",
     "pratica do cargo 402": "pratica_cargo_402"
+  };
+
+  const GRADE_PADRAO_POR_CONCURSO = {
+    "cetesb-tecnico-2026": [
+      "Língua Portuguesa",
+      "Raciocínio Lógico",
+      "Direito Administrativo",
+      "Direito Constitucional"
+    ],
+    "cetesb-ti-2026": [
+      "Governança de TI",
+      "Banco de Dados & SQL",
+      "Engenharia de Software",
+      "Segurança da Informação",
+      "Cloud & Arquitetura",
+      "APIs & Integração"
+    ],
+    "trt4-ti-2026": [
+      "Governança de TI",
+      "Banco de Dados & SQL",
+      "Engenharia de Software",
+      "Segurança da Informação",
+      "Cloud & Arquitetura",
+      "APIs & Integração"
+    ]
   };
 
   const concursosSeed = Array.isArray(window.ConcursosIniciais)
@@ -240,6 +265,24 @@
     return [...mapa.values()];
   }
 
+  function resolverConcursos(baseConcursos, seedConcursos) {
+    if (normalizarArray(seedConcursos).length) {
+      const mapaSeed = new Map();
+      normalizarArray(baseConcursos).forEach(item => {
+        if (ehObjetoPlano(item) && item.id !== undefined) {
+          mapaSeed.set(String(item.id), item);
+        }
+      });
+
+      return normalizarArray(seedConcursos).map(item => {
+        const existente = mapaSeed.get(String(item.id));
+        return existente ? { ...item, ...existente, id: item.id, nome: item.nome, cargo: item.cargo } : { ...item };
+      });
+    }
+
+    return mesclarPorId(baseConcursos, []);
+  }
+
   function normalizarRespostas(respostasBrutas, questoesLista) {
     const saida = {};
     if (!ehObjetoPlano(respostasBrutas)) return saida;
@@ -333,7 +376,7 @@
     }
 
     const base = salvo || {};
-    const concursosMesclados = mesclarPorId(base.concursos, concursosSeed);
+    const concursosResolvidos = resolverConcursos(base.concursos, concursosSeed);
     const questoesMescladas = mesclarPorId(base.questoes, questoesSeed).map(q => {
       const alternativas = obterAlternativas(q);
       const gabarito = indiceCorreto(q);
@@ -359,7 +402,7 @@
 
     dados = {
       ...base,
-      concursos: concursosMesclados,
+      concursos: concursosResolvidos,
       questoes: questoesMescladas,
       atividades: normalizarArray(base.atividades),
       flashcards: normalizarArray(base.flashcards),
@@ -435,7 +478,13 @@
   function disciplinasDoConcurso(concurso, vinculadas, gerais, externas) {
     const mapa = new Map();
 
-    normalizarArray(concurso?.disciplinas).forEach(d => {
+    const gradeDeclarada = normalizarArray(concurso?.disciplinas);
+    const pesosDeclarados = normalizarArray(concurso?.pesos);
+    const gradeEfetiva = gradeDeclarada.length
+      ? gradeDeclarada
+      : (GRADE_PADRAO_POR_CONCURSO[String(concurso?.id || "")] || []);
+
+    gradeEfetiva.forEach(d => {
       if (typeof d === "string") {
         combinarDisciplinaComMapa(mapa, d);
       } else if (ehObjetoPlano(d)) {
@@ -444,7 +493,7 @@
       }
     });
 
-    normalizarArray(concurso?.pesos).forEach(p => {
+    pesosDeclarados.forEach(p => {
       if (ehObjetoPlano(p) && p.disciplina) {
         combinarDisciplinaComMapa(mapa, p.disciplina);
       }
@@ -466,31 +515,20 @@
       combinarDisciplinaComMapa(mapa, q.disciplina || "Geral").vinculadas.push(q);
     });
 
-    const temGradeDeclarada = mapa.size > 0;
+    const chavesDoConcurso = new Set([...mapa.keys()]);
 
-    if (temGradeDeclarada) {
-      const chavesDeclaradas = new Set([...mapa.keys()]);
-      gerais.forEach(q => {
-        const chave = chaveDisciplinaFlexivel(q.disciplina || "Geral");
-        if (chavesDeclaradas.has(chave)) {
-          mapa.get(chave).gerais.push(q);
-        }
-      });
-      externas.forEach(q => {
-        const chave = chaveDisciplinaFlexivel(q.disciplina || "Geral");
-        if (chavesDeclaradas.has(chave)) {
-          mapa.get(chave).externas.push(q);
-        }
-      });
-      return [...mapa.values()];
-    }
-
-    // Sem grade cadastrada (ex.: CETESB e TRT-4): deriva disciplinas das questões disponíveis
     gerais.forEach(q => {
-      combinarDisciplinaComMapa(mapa, q.disciplina || "Geral").gerais.push(q);
+      const chave = chaveDisciplinaFlexivel(q.disciplina || "Geral");
+      if (chavesDoConcurso.has(chave)) {
+        mapa.get(chave).gerais.push(q);
+      }
     });
+
     externas.forEach(q => {
-      combinarDisciplinaComMapa(mapa, q.disciplina || "Geral").externas.push(q);
+      const chave = chaveDisciplinaFlexivel(q.disciplina || "Geral");
+      if (chavesDoConcurso.has(chave)) {
+        mapa.get(chave).externas.push(q);
+      }
     });
 
     if (!mapa.size) {
@@ -503,7 +541,7 @@
   function configurarData() {
     const el = $("currentDate");
     if (!el) return;
-    el.textContent = new Intl.DateTimeFormat("pt-BR", {
+    el.textContent = new Intl.DateTimeFormat("pt-PT", {
       weekday: "long",
       day: "2-digit",
       month: "long",
@@ -623,7 +661,9 @@
         const alternativas = obterAlternativas(q);
         const origem = refConcursoQuestao(q)
           ? "Vinculada ao edital"
-          : (q.concursoOrigem || "Banco geral");
+          : ehOrigemExterna(q)
+            ? `Complementar (${q.concursoOrigem})`
+            : "Banco geral";
 
         const altsHtml = alternativas
           .map((alt, i) => {
@@ -759,7 +799,7 @@
     const abasDisciplinasHtml = disciplinasFiltradas
       .map(d => {
         const ativa = d.chave === disciplinaAtivaObj.chave;
-        const totalDisc = d.vinculadas.length || (d.gerais.length + d.externas.length);
+        const totalDisc = d.vinculadas.length;
         return `
           <button
             type="button"
@@ -945,9 +985,7 @@
           dados = {
             ...dados,
             ...importado,
-            concursos: normalizarArray(importado.concursos).length
-              ? normalizarArray(importado.concursos)
-              : dados.concursos,
+            concursos: resolverConcursos(importado.concursos, concursosSeed),
             questoes: normalizarArray(importado.questoes).length
               ? normalizarArray(importado.questoes)
               : dados.questoes,
