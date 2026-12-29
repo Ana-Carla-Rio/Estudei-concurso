@@ -1,15 +1,9 @@
-
 /* =========================================================
-   ESTUDEI CONCURSO
-   MÓDULO DE SIMULADOS
+   MÓDULO SIMULADOS
 ========================================================= */
 
 window.ModuloSimulados = (() => {
   "use strict";
-
-  /* =======================================================
-     UTILITÁRIOS
-  ======================================================= */
 
   function escaparHtml(texto) {
     return String(texto ?? "")
@@ -20,222 +14,81 @@ window.ModuloSimulados = (() => {
       .replace(/'/g, "&#39;");
   }
 
-  function obterData(data) {
-    if (!data) return "Data não informada";
-
-    const dataConvertida = new Date(data);
-
-    if (Number.isNaN(dataConvertida.getTime())) {
-      return "Data não informada";
-    }
-
-    return dataConvertida.toLocaleDateString("pt-BR");
+  function formatarData(iso) {
+    if (!iso) return "Data não informada";
+    const data = new Date(iso);
+    if (Number.isNaN(data.getTime())) return String(iso);
+    return new Intl.DateTimeFormat("pt-BR", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric"
+    }).format(data);
   }
-
-  function obterContainer() {
-    return document.getElementById("simuladosContainer");
-  }
-
-  /* =======================================================
-     RENDERIZAÇÃO
-  ======================================================= */
 
   function renderizar(simulados = []) {
-    const container = obterContainer();
-
+    const container = document.getElementById("simuladosContainer");
     if (!container) return;
 
-    const lista = Array.isArray(simulados)
-      ? simulados
-      : [];
+    const lista = Array.isArray(simulados) ? simulados : [];
 
-    const totalQuestoes = lista.reduce((total, simulado) => {
-      return total + (Number(simulado.quantidade) || 0);
-    }, 0);
+    const cardsHtml = lista.length
+      ? lista
+          .map((simulado, idx) => {
+            const nome = escaparHtml(simulado.nome || `Simulado ${idx + 1}`);
+            const qtd = Number(simulado.quantidade) || 0;
+            const criadaEm = escaparHtml(formatarData(simulado.dataCriacao));
+            const status = escaparHtml(simulado.status || "Planejado");
 
-    const totalRealizados = lista.filter(simulado => {
-      return simulado.status === "Concluído";
-    }).length;
-
-    const simuladosHtml = lista.length
-      ? lista.map((simulado, indice) => {
-          const nome = escaparHtml(
-            simulado.nome || `Simulado ${indice + 1}`
-          );
-
-          const quantidade = Number(simulado.quantidade) || 0;
-
-          const data = obterData(
-            simulado.dataCriacao || simulado.data
-          );
-
-          const status = escaparHtml(
-            simulado.status || "Cadastrado"
-          );
-
-          return `
-            <article class="card simulado-card">
-
-              <div class="simulado-card-topo">
-
-                <div>
-                  <span class="simulado-numero">
-                    SIMULADO ${String(indice + 1).padStart(2, "0")}
-                  </span>
-
+            return `
+              <article class="card simulado-card" data-id="${escaparHtml(simulado.id)}">
+                <div class="card-header">
                   <h3>${nome}</h3>
+                  <span class="badge">${status}</span>
                 </div>
-
-                <span class="simulado-status">
-                  ${status}
-                </span>
-
-              </div>
-
-              <div class="simulado-detalhes">
-
-                <div>
-                  <span>Questões planejadas</span>
-                  <strong>${quantidade}</strong>
+                <div class="card-body">
+                  <p><strong>Questões:</strong> ${qtd}</p>
+                  <p><strong>Criado em:</strong> ${criadaEm}</p>
                 </div>
-
-                <div>
-                  <span>Criado em</span>
-                  <strong>${data}</strong>
-                </div>
-
-              </div>
-
-            </article>
-          `;
-        }).join("")
-      : `
-        <div class="simulados-vazio">
-
-          <h3>Nenhum simulado cadastrado</h3>
-
-          <p>
-            Crie seu primeiro simulado para organizar
-            sua preparação.
-          </p>
-
-          <button
-            type="button"
-            class="btn-primary"
-            id="novoSimulado"
-          >
-            + Criar primeiro simulado
-          </button>
-
-        </div>
-      `;
+              </article>
+            `;
+          })
+          .join("")
+      : `<p class="empty-state">Nenhum simulado criado ainda. Clique em "Novo simulado" para começar.</p>`;
 
     container.innerHTML = `
-      <div class="simulados-pagina">
+      <div class="section-header">
+        <div>
+          <h2>Simulados</h2>
+          <p>Crie cadernos de prova e acompanhe seu histórico.</p>
+        </div>
+        <button type="button" id="novoSimulado" class="btn-primary">
+          + Novo simulado
+        </button>
+      </div>
 
-        <header class="simulados-header">
-
-          <div>
-            <span class="simulados-eyebrow">
-              TREINAMENTO E REVISÃO
-            </span>
-
-            <h2>Meus simulados</h2>
-
-            <p>
-              Organize seus simulados e acompanhe
-              sua preparação para os concursos.
-            </p>
-          </div>
-
-          ${
-            lista.length
-              ? `
-                <button
-                  type="button"
-                  class="btn-primary"
-                  id="novoSimulado"
-                >
-                  + Novo simulado
-                </button>
-              `
-              : ""
-          }
-
-        </header>
-
-        <section class="simulados-resumo">
-
-          <div class="simulado-indicador">
-            <span>Simulados cadastrados</span>
-            <strong>${lista.length}</strong>
-          </div>
-
-          <div class="simulado-indicador">
-            <span>Questões planejadas</span>
-            <strong>${totalQuestoes}</strong>
-          </div>
-
-          <div class="simulado-indicador">
-            <span>Concluídos</span>
-            <strong>${totalRealizados}</strong>
-          </div>
-
-        </section>
-
-        <section class="simulados-lista">
-          ${simuladosHtml}
-        </section>
-
+      <div id="listaSimulados" class="cards-grid">
+        ${cardsHtml}
       </div>
     `;
   }
 
-  /* =======================================================
-     ADICIONAR SIMULADO
-  ======================================================= */
-
   function adicionar(dados, novoSimulado) {
     if (!dados || !novoSimulado) return false;
-
     if (!Array.isArray(dados.simulados)) {
       dados.simulados = [];
     }
 
-    const nome = String(
-      novoSimulado.nome || ""
-    ).trim();
-
-    const quantidade = Number(
-      novoSimulado.quantidade
+    const existe = dados.simulados.some(
+      item => String(item.id) === String(novoSimulado.id)
     );
-
-    if (
-      !nome ||
-      !Number.isInteger(quantidade) ||
-      quantidade < 1
-    ) {
-      return false;
-    }
+    if (existe) return false;
 
     dados.simulados.push({
-      ...novoSimulado,
-      nome,
-      quantidade,
-      status: novoSimulado.status || "Cadastrado"
+      status: "Planejado",
+      ...novoSimulado
     });
-
     return true;
   }
 
-  /* =======================================================
-     API PÚBLICA
-  ======================================================= */
-
-  return {
-    renderizar,
-    adicionar
-  };
-
+  return { renderizar, adicionar };
 })();
-
