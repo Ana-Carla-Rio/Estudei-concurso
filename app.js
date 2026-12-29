@@ -7,7 +7,7 @@
    - Origem de outras provas (DATAPREV / Avalia) isolada
    - Histórico fiel ao total real (legado apenas quando sem respostas)
    - Grade própria por concurso (sem misturar editais)
-   - Fallback automático de escopo quando Edital = 0
+   - Sem fallback automático de escopo (mantém Edital como inicial)
    - Grade CETESB Técnico Administrativo alinhada ao Anexo III do Edital 02/2026
    - Classes visuais alinhadas ao components.css
 ========================================================= */
@@ -893,9 +893,12 @@
         const titulo = item.titulo || item.nome || `Material ${idx + 1}`;
         const texto = item.resumo || item.conteudo || item.descricao || "";
         const pontos = normalizarArray(item.pontos);
+        const temContagemNoBloco = String(item.bloco || "").includes("questões");
         const metaExtra = [
           item.bloco ? esc(item.bloco) : "",
-          item.questoesEdital != null ? `${esc(item.questoesEdital)} questões no edital` : ""
+          !temContagemNoBloco && item.questoesEdital != null
+            ? `${esc(item.questoesEdital)} questões no edital`
+            : ""
         ].filter(Boolean).join(" · ");
 
         return `
@@ -1062,25 +1065,16 @@
     const qtdGeral = disciplinaAtivaObj.gerais.length;
     const qtdOutras = disciplinaAtivaObj.externas.length;
 
-    let escopoEfetivo = dados.escopoQuestoes;
-    let fallbackAviso = "";
-
-    if (escopoEfetivo === "vinculadas" && qtdVinc === 0) {
-      if (qtdGeral > 0) {
-        escopoEfetivo = "geral";
-        fallbackAviso = "Sem questões vinculadas ao edital nesta disciplina — a exibir Banco geral.";
-      } else if (qtdOutras > 0) {
-        escopoEfetivo = "outras";
-        fallbackAviso = "Sem questões vinculadas ao edital nesta disciplina — a exibir Outras provas (complementares).";
-      }
-    }
+    const escopoAtivo = ["vinculadas", "geral", "outras", "todos"].includes(dados.escopoQuestoes)
+      ? dados.escopoQuestoes
+      : "vinculadas";
 
     let questoesBaseDisc = [];
-    if (escopoEfetivo === "geral") {
+    if (escopoAtivo === "geral") {
       questoesBaseDisc = disciplinaAtivaObj.gerais;
-    } else if (escopoEfetivo === "outras") {
+    } else if (escopoAtivo === "outras") {
       questoesBaseDisc = disciplinaAtivaObj.externas;
-    } else if (escopoEfetivo === "todos") {
+    } else if (escopoAtivo === "todos") {
       questoesBaseDisc = disciplinaAtivaObj.vinculadas.concat(
         disciplinaAtivaObj.gerais,
         disciplinaAtivaObj.externas
@@ -1148,21 +1142,19 @@
       </nav>
 
       <div class="escopo-questoes-bar">
-        <button type="button" class="btn-secondary ${escopoEfetivo === "vinculadas" ? "active" : ""}" data-escopo="vinculadas">
+        <button type="button" class="btn-secondary ${escopoAtivo === "vinculadas" ? "active" : ""}" data-escopo="vinculadas">
           Edital (${qtdVinc})
         </button>
-        <button type="button" class="btn-secondary ${escopoEfetivo === "geral" ? "active" : ""}" data-escopo="geral">
+        <button type="button" class="btn-secondary ${escopoAtivo === "geral" ? "active" : ""}" data-escopo="geral">
           Banco geral (${qtdGeral})
         </button>
-        <button type="button" class="btn-secondary ${escopoEfetivo === "outras" ? "active" : ""}" data-escopo="outras">
+        <button type="button" class="btn-secondary ${escopoAtivo === "outras" ? "active" : ""}" data-escopo="outras">
           Outras provas (${qtdOutras})
         </button>
-        <button type="button" class="btn-secondary ${escopoEfetivo === "todos" ? "active" : ""}" data-escopo="todos">
+        <button type="button" class="btn-secondary ${escopoAtivo === "todos" ? "active" : ""}" data-escopo="todos">
           Tudo (${qtdVinc + qtdGeral + qtdOutras})
         </button>
       </div>
-
-      ${fallbackAviso ? `<p class="concurso-meta" style="margin-bottom: 14px;">${esc(fallbackAviso)}</p>` : ""}
 
       <section class="disciplina-conteudo">
         <div class="bloco-materiais">
