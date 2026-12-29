@@ -54,63 +54,93 @@
      ARMAZENAMENTO
   ========================================================= */
 
-  function carregarDados() {
-    try {
-      if (window.StorageService?.carregar) {
-        dados = StorageService.carregar() || {};
-      } else {
-        dados = JSON.parse(
-          localStorage.getItem(CHAVE_DADOS) || "{}"
-        );
-      }
-    } catch (erro) {
-      console.error("Erro ao carregar dados:", erro);
-      dados = {};
+function carregarDados() {
+  let dadosCarregados = null;
+
+  // Primeiro tenta carregar pelo StorageService.
+  try {
+    if (window.StorageService?.carregar) {
+      dadosCarregados = window.StorageService.carregar();
     }
-
-    dados.concursos = normalizarArray(dados.concursos);
-    dados.questoes = normalizarArray(dados.questoes);
-    dados.atividades = normalizarArray(dados.atividades);
-    dados.flashcards = normalizarArray(dados.flashcards);
-    dados.simulados = normalizarArray(dados.simulados);
-
-    dados.respostas =
-      dados.respostas && typeof dados.respostas === "object"
-        ? dados.respostas
-        : {};
-
-    dados.historico = {
-      questoes: 0,
-      acertos: 0,
-      segundosEstudados: 0,
-      ...(dados.historico || {})
-    };
-
-    carregarConcursosIniciais();
-    carregarBancoQuestoes();
-    carregarFlashcardsIniciais();
-
-    salvarDados();
+  } catch (erro) {
+    console.warn(
+      "StorageService não conseguiu carregar. Tentando localStorage:",
+      erro
+    );
   }
 
-  function salvarDados() {
+  // Se não conseguiu, tenta o armazenamento local.
+  if (!dadosCarregados || typeof dadosCarregados !== "object") {
     try {
-      if (window.StorageService?.salvar) {
-        return Boolean(StorageService.salvar(dados));
-      }
-
-      localStorage.setItem(
-        CHAVE_DADOS,
-        JSON.stringify(dados)
-      );
-
-      return true;
+      const salvo = localStorage.getItem(CHAVE_DADOS);
+      dadosCarregados = salvo ? JSON.parse(salvo) : {};
     } catch (erro) {
-      console.error("Erro ao salvar dados:", erro);
-      alert("Não foi possível salvar os dados neste dispositivo.");
-      return false;
+      console.error("Erro ao carregar dados locais:", erro);
+      dadosCarregados = {};
     }
   }
+
+  dados = dadosCarregados;
+
+  dados.concursos = normalizarArray(dados.concursos);
+  dados.questoes = normalizarArray(dados.questoes);
+  dados.atividades = normalizarArray(dados.atividades);
+  dados.flashcards = normalizarArray(dados.flashcards);
+  dados.simulados = normalizarArray(dados.simulados);
+
+  dados.respostas =
+    dados.respostas && typeof dados.respostas === "object"
+      ? dados.respostas
+      : {};
+
+  dados.historico = {
+    questoes: 0,
+    acertos: 0,
+    segundosEstudados: 0,
+    ...(dados.historico || {})
+  };
+
+  carregarConcursosIniciais();
+  carregarBancoQuestoes();
+  carregarFlashcardsIniciais();
+
+  salvarDados();
+}
+
+function salvarDados() {
+  const conteudo = JSON.stringify(dados);
+
+  // Tenta primeiro pelo StorageService.
+  try {
+    if (window.StorageService?.salvar) {
+      const resultado = window.StorageService.salvar(dados);
+
+      if (resultado === true) {
+        return true;
+      }
+    }
+  } catch (erro) {
+    console.warn(
+      "StorageService falhou. Tentando localStorage:",
+      erro
+    );
+  }
+
+  // Alternativa: armazenamento local do navegador.
+  try {
+    localStorage.setItem(CHAVE_DADOS, conteudo);
+    return true;
+  } catch (erro) {
+    console.error("Erro ao salvar os dados:", erro);
+
+    alert(
+      "Não foi possível salvar os dados neste dispositivo. " +
+      "Verifique o armazenamento do navegador."
+    );
+
+    return false;
+  }
+}
 
   function carregarConcursosIniciais() {
     const iniciais = Array.isArray(window.ConcursosIniciais)
