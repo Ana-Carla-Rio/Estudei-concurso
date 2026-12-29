@@ -3,177 +3,163 @@
 
   const MATERIAIS_FNS_CARGO_402 = [
     {
-      id: "fns402-portugues",
-      concurso: "ms-fns-2026",
-      disciplina: "Língua Portuguesa",
-      titulo: "Língua Portuguesa — Guia completo do edital",
-      bloco: "Conhecimentos gerais · 5 questões",
-      questoesEdital: 5,
-      resumo:
-        "Estude interpretação textual, gramática aplicada ao texto, relações de sentido, sintaxe, concordância, regência, pontuação e coesão. O objetivo é compreender como os recursos linguísticos modificam o sentido e a organização dos textos.",
-      pontos: [
-        "1. Compreensão e interpretação: tema, ideia central, informações explícitas e implícitas, inferências, finalidade e posicionamento do autor.",
-        "2. Tipologia e gêneros textuais: narração, descrição, exposição, argumentação e injunção. Reconhecimento de notícias, artigos, relatórios, comunicados e textos institucionais.",
-        "3. Figuras de linguagem: metáfora, comparação, metonímia, ironia, hipérbole, eufemismo, antítese e personificação.",
-        "4. Significação de palavras e expressões: sentido literal e figurado, contexto, polissemia e ambiguidade.",
-        "5. Sinonímia e antonímia: palavras equivalentes ou opostas. Atenção: a substituição deve preservar o sentido no contexto.",
-        "6. Ortografia: grafia oficial, emprego de letras, palavras de escrita semelhante e Novo Acordo Ortográfico.",
-        "7. Acentuação gráfica: oxítonas, paroxítonas, proparoxítonas, hiatos e acentos diferenciais.",
-        "8. Crase: fusão da preposição a com o artigo a. Casos obrigatórios, proibidos e facultativos. Teste da substituição por termo masculino.",
-        "9. Fonética e Fonologia: diferença entre letra e fonema, encontros vocálicos, encontros consonantais e dígrafos.",
-        "10. Morfologia: substantivo, adjetivo, artigo, numeral, pronome, verbo, advérbio, preposição, conjunção e interjeição. Função das classes no texto.",
-        "11. Locuções verbais: verbo auxiliar e principal, tempos compostos, voz verbal e relações de sentido.",
-        "12. Funções do QUE: pronome relativo, conjunção integrante, conjunção explicativa, partícula expletiva e outras funções conforme o contexto.",
-        "13. Funções do SE: pronome reflexivo, partícula apassivadora, índice de indeterminação do sujeito e conjunção condicional.",
-        "14. Formação de palavras: derivação prefixal, sufixal, parassintética, regressiva e imprópria; composição por justaposição e aglutinação.",
-        "15. Elementos da comunicação: emissor, receptor, mensagem, código, canal e referente/contexto.",
-        "16. Sintaxe: sujeito, predicado, objetos, complemento nominal, adjunto adnominal, adjunto adverbial, aposto e vocativo.",
-        "17. Período composto: orações coordenadas e subordinadas, relações de causa, consequência, condição, concessão, finalidade e explicação.",
-        "18. Concordância verbal e nominal: regras gerais, sujeito composto, expressões partitivas, porcentagens e casos especiais.",
-        "19. Regência verbal e nominal: exigência de preposições, verbos transitivos e intransitivos e relação com o uso da crase.",
-        "20. Colocação pronominal: próclise, mesóclise e ênclise; palavras atrativas e posição dos pronomes oblíquos.",
-        "21. Pontuação: vírgula, ponto e vírgula, dois-pontos, travessão, parênteses e seus efeitos sintáticos e semânticos.",
-        "22. Coesão, função textual dos vocábulos e variação linguística: conectivos, referenciação, progressão textual, adequação ao contexto e variedades da língua."
-      ]
-    },
-
-    {
-      id: "fns402-direito-administrativo",
-      concurso: "ms-fns-2026",
-      disciplina: "Direito Administrativo",
-      titulo: "Direito Administrativo — Guia completo do edital",
-      bloco: "Conhecimentos gerais · 5 questões",
-      questoesEdital: 5,
-      resumo:
-        "O edital concentra o conteúdo em contratação pública, direitos dos usuários dos serviços públicos, simplificação administrativa, contratação temporária e regime jurídico dos servidores públicos federais.",
-      pontos: [
-        "1. Lei nº 14.133/2021 — Licitações e Contratos Administrativos.",
-        "Conheça os princípios das licitações: legalidade, impessoalidade, moralidade, publicidade, eficiência, interesse público, planejamento, transparência, eficácia, segregação de funções e julgamento objetivo.",
-        "Estude as modalidades: pregão, concorrência, concurso, leilão e diálogo competitivo.",
-        "Conheça as fases da licitação: preparatória, divulgação do edital, apresentação de propostas e lances, julgamento, habilitação, fase recursal e homologação.",
-        "Estude contratação direta: inexigibilidade e dispensa de licitação. Saiba diferenciar as hipóteses.",
-        "Conheça os agentes públicos envolvidos, o planejamento da contratação, a fiscalização e a gestão contratual.",
-        "2. Lei nº 13.460/2017 — Direitos dos usuários dos serviços públicos.",
-        "Estude os direitos e deveres dos usuários, a prestação adequada dos serviços, a participação dos usuários e as manifestações perante a Administração.",
-        "Conheça a Carta de Serviços ao Usuário, os mecanismos de avaliação e o papel das ouvidorias.",
-        "3. Decreto nº 9.094/2017 — Simplificação de serviços públicos.",
-        "Estude a simplificação do atendimento, a dispensa de reconhecimento de firma e autenticação em situações previstas, a eliminação de exigências desnecessárias e a presunção de boa-fé do usuário.",
-        "Conheça a Carta de Serviços ao Usuário e os instrumentos de melhoria do atendimento público.",
-        "4. Lei nº 8.745/1993 — Contratação por tempo determinado.",
-        "Concentre-se nos artigos 8º a 12, conforme o edital. Estude direitos, deveres, remuneração, proibições, regime de contratação e disposições aplicáveis aos contratados temporariamente.",
-        "Diferencie contratação temporária de cargo efetivo e emprego público.",
-        "5. Lei nº 8.112/1990 — Regime Jurídico Único dos servidores públicos federais.",
-        "Estude provimento, vacância, direitos e vantagens, deveres, proibições, responsabilidades e penalidades.",
-        "Conheça os conceitos de cargo público, servidor, posse, exercício, estágio probatório, estabilidade e vacância.",
-        "Atenção à diferença entre responsabilidade civil, penal e administrativa."
-      ]
-    },
-
-    {
-      id: "fns402-direito-constitucional",
-      concurso: "ms-fns-2026",
-      disciplina: "Direito Constitucional",
-      titulo: "Direito Constitucional — Guia completo do edital",
-      bloco: "Conhecimentos gerais · 5 questões",
-      questoesEdital: 5,
-      resumo:
-        "O conteúdo abrange princípios fundamentais, direitos e garantias fundamentais, organização do Estado, Administração Pública na Constituição e os artigos 196 a 200, que tratam da saúde.",
-      pontos: [
-        "1. Princípios fundamentais — artigos 1º a 4º da Constituição Federal.",
-        "Estude os fundamentos da República: soberania, cidadania, dignidade da pessoa humana, valores sociais do trabalho e da livre iniciativa e pluralismo político.",
-        "Conheça os objetivos fundamentais da República e os princípios que regem suas relações internacionais.",
-        "2. Direitos e garantias fundamentais.",
-        "Estude os direitos e deveres individuais e coletivos, especialmente os direitos à vida, liberdade, igualdade, segurança e propriedade.",
-        "Conheça os direitos sociais, os direitos de nacionalidade, os direitos políticos e os partidos políticos.",
-        "Diferencie direitos individuais, coletivos e sociais.",
-        "3. Organização do Estado.",
-        "Estude a organização político-administrativa: União, estados, Distrito Federal e municípios.",
-        "Conheça as competências constitucionais dos entes federativos e a diferença entre competências administrativas e legislativas.",
-        "Estude a autonomia dos entes federativos e as hipóteses constitucionais de intervenção.",
-        "4. Administração Pública na Constituição de 1988 — artigos 37 a 41.",
-        "Estude os princípios expressos da Administração Pública: legalidade, impessoalidade, moralidade, publicidade e eficiência.",
-        "Conheça as regras de acesso a cargos e empregos públicos, concurso público, funções de confiança e cargos em comissão.",
-        "Estude acumulação de cargos, teto remuneratório, responsabilidade do Estado e regras constitucionais dos servidores públicos.",
-        "5. Saúde — artigos 196 a 200 da Constituição Federal.",
-        "Art. 196: saúde como direito de todos e dever do Estado, garantida mediante políticas sociais e econômicas.",
-        "Art. 197: relevância pública das ações e serviços de saúde e regulamentação, fiscalização e controle pelo Poder Público.",
-        "Art. 198: organização do SUS em rede regionalizada e hierarquizada, com descentralização, atendimento integral e participação da comunidade.",
-        "Art. 199: participação da iniciativa privada na assistência à saúde e regras constitucionais relacionadas.",
-        "Art. 200: competências do SUS, incluindo vigilância sanitária e epidemiológica, saúde do trabalhador, formação de recursos humanos e fiscalização de produtos e procedimentos.",
-        "Priorize a leitura literal dos artigos 196 a 200, pois são diretamente relacionados à atuação do Ministério da Saúde."
-      ]
-    },
-
-    {
-      id: "fns402-raciocinio-logico",
-      concurso: "ms-fns-2026",
-      disciplina: "Raciocínio Lógico",
-      titulo: "Raciocínio Lógico — Guia completo do edital",
-      bloco: "Conhecimentos gerais · 5 questões",
-      questoesEdital: 5,
-      resumo:
-        "O conteúdo envolve estruturas lógicas, argumentação, lógica proposicional, lógica de primeira ordem, contagem, probabilidade, conjuntos e problemas aritméticos, geométricos e matriciais.",
-      pontos: [
-        "1. Estruturas lógicas: identificação de premissas, conclusões, relações e padrões em situações-problema.",
-        "2. Lógica de argumentação: analogias, inferências, deduções e conclusões. Diferencie argumento válido de argumento inválido.",
-        "3. Proposições: frases declarativas que podem assumir valor lógico verdadeiro ou falso.",
-        "4. Proposições simples e compostas: identificação de proposições e conectivos lógicos.",
-        "5. Conectivos: negação (não), conjunção (e), disjunção (ou), condicional (se... então) e bicondicional (se e somente se).",
-        "6. Tabelas-verdade: construção e interpretação. Conheça os valores lógicos de cada conectivo.",
-        "7. Equivalências lógicas: equivalência da condicional, contrapositiva e negação de proposições compostas.",
-        "8. Leis de De Morgan: negação de conjunções e disjunções. Não (P e Q) equivale a (não P ou não Q); não (P ou Q) equivale a (não P e não Q).",
-        "9. Diagramas lógicos: representação de relações entre conjuntos e categorias.",
-        "10. Lógica de primeira ordem: quantificadores universal e existencial, negação de sentenças quantificadas e predicados.",
-        "11. Princípios de contagem: princípio fundamental da contagem, princípio aditivo, permutação, arranjo e combinação.",
-        "12. Probabilidade: espaço amostral, eventos, casos favoráveis e possíveis, eventos complementares e independência.",
-        "13. Operações com conjuntos: união, interseção, diferença, complemento e diagramas de Venn.",
-        "14. Problemas aritméticos: operações fundamentais, frações, porcentagens, razões, proporções e médias.",
-        "15. Problemas geométricos: perímetro, área, medidas, formas geométricas e relações espaciais.",
-        "16. Problemas matriciais: organização de informações em linhas e colunas, leitura de matrizes e operações básicas quando exigidas."
-      ]
-    },
-
-    {
-      id: "fns402-legislacao-sus",
+      id: "fns402-sus-aula-01",
       concurso: "ms-fns-2026",
       disciplina: "Legislação Federal do SUS",
-      titulo: "Legislação Federal do SUS — Prioridade máxima",
+      titulo: "Aula 1 — Fundamentos do SUS e CF/88 (arts. 196 a 200)",
       bloco: "Conhecimentos específicos · 20 questões",
       questoesEdital: 20,
       resumo:
-        "É a disciplina de maior peso na prova do Cargo 402: são 20 questões, metade da prova objetiva. O edital exige Lei nº 8.080/1990, Lei nº 8.142/1990, Decreto nº 7.508/2011, Decreto nº 1.232/1994 e Lei Complementar nº 141/2012.",
+        "Transição do modelo previdenciário para o acesso universal e arquitetura constitucional da saúde (arts. 196 a 200 da CF/88).",
+      conteudo:
+        "Antes de 1988, a assistência médica pública era fortemente associada ao vínculo previdenciário: quem contribuía ou dependia de segurado tinha acesso formal, enquanto trabalhadores informais e desempregados dependiam de filantropia ou ações pontuais. A Constituição de 1988 rompeu essa lógica ao consagrar a saúde como direito de todos e dever do Estado, garantida por políticas sociais e econômicas (art. 196). O art. 197 define a relevância pública das ações e serviços de saúde, conferindo ao Poder Público regulamentação, fiscalização e controle, com execução direta ou por terceiros. O art. 198 organiza o SUS em rede regionalizada e hierarquizada com três diretrizes: (I) descentralização com direção única em cada esfera, (II) atendimento integral com prioridade para atividades preventivas, sem prejuízo dos serviços assistenciais, e (III) participação da comunidade. O art. 199 trata da livre assistência privada e da participação complementar no SUS (preferência a entidades filantrópicas e sem fins lucrativos), vedando recursos públicos para auxílios ou subvenções a instituições privadas com fins lucrativos. Por fim, o art. 200 amplia o escopo para vigilâncias, controle de produtos/insumos, saneamento, sangue, formação de RH e pesquisa.",
+      exemplos: [
+        "Art. 196 na prática: campanha de vacinação atua na redução de riscos e prevenção; atendimento hospitalar e reabilitação atuam na recuperação.",
+        "Art. 197 e 199 na prática: município sem leitos próprios celebra contrato ou convênio de direito público com Santa Casa filantrópica para complementar a rede, mantendo fiscalização pública.",
+        "Art. 200 na prática: inspeção de alimentos, controle de hemoderivados e vigilância de ambientes de trabalho integram o mandato constitucional do SUS."
+      ],
+      exerciciosComentados: [
+        {
+          enunciado: "O art. 198 da CF/88 estabelece atendimento integral com prioridade para serviços assistenciais sobre atividades preventivas.",
+          resposta: "Incorreto. A diretriz constitucional fixa atendimento integral com prioridade para as atividades preventivas, sem prejuízo dos serviços assistenciais."
+        },
+        {
+          enunciado: "É possível destinar auxílio ou subvenção pública a hospital privado com fins lucrativos?",
+          resposta: "Incorreto. O art. 199, § 2º, veda a destinação de recursos públicos para auxílios ou subvenções a instituições privadas com fins lucrativos."
+        },
+        {
+          enunciado: "A competência do SUS no art. 200 limita-se ao atendimento clínico ambulatorial.",
+          resposta: "Incorreto. Inclui vigilância sanitária e epidemiológica, saúde do trabalhador, fiscalização de alimentos/águas, sangue e desenvolvimento científico."
+        }
+      ],
       pontos: [
-        "1. Lei nº 8.080/1990 — Lei Orgânica da Saúde.",
-        "Estude as condições para promoção, proteção e recuperação da saúde e a organização e o funcionamento dos serviços correspondentes.",
-        "Conheça o conceito ampliado de saúde e os fatores determinantes e condicionantes, como alimentação, moradia, saneamento básico, meio ambiente, trabalho, renda, educação, atividade física, transporte, lazer e acesso a bens e serviços essenciais.",
-        "Estude os princípios e diretrizes do SUS: universalidade, integralidade, igualdade da assistência, descentralização, regionalização, hierarquização e participação da comunidade.",
-        "Conheça a organização, direção e gestão do SUS nas esferas federal, estadual, distrital e municipal.",
-        "Estude as competências e atribuições de cada direção do SUS.",
-        "Conheça os campos de atuação do SUS: vigilância sanitária, vigilância epidemiológica, saúde do trabalhador e assistência terapêutica integral.",
-        "Estude a participação complementar da iniciativa privada no SUS.",
-        "2. Lei nº 8.142/1990 — Participação da comunidade e transferências intergovernamentais.",
-        "Conheça as instâncias colegiadas do SUS: Conferência de Saúde e Conselho de Saúde.",
-        "Conferência de Saúde: reúne-se ordinariamente a cada quatro anos para avaliar a situação de saúde e propor diretrizes para a política de saúde.",
-        "Conselho de Saúde: órgão permanente e deliberativo, com participação de representantes do governo, prestadores de serviço, profissionais de saúde e usuários.",
-        "Estude a representação dos usuários e o controle social na formulação e fiscalização das políticas de saúde.",
-        "Conheça as regras de transferência de recursos entre União, estados, Distrito Federal e municípios.",
-        "3. Decreto nº 7.508/2011 — Regulamentação da Lei nº 8.080/1990.",
-        "Estude a organização do SUS, o planejamento da saúde, a assistência à saúde e a articulação interfederativa.",
-        "Conheça Região de Saúde, Rede de Atenção à Saúde, portas de entrada, serviços especiais de acesso aberto e mapa da saúde.",
-        "Estude a definição de Região de Saúde e os requisitos mínimos de ações e serviços que ela deve conter.",
-        "Conheça as Comissões Intergestores: CIT, CIB e CIR, e suas funções na articulação entre gestores.",
-        "Estude a Relação Nacional de Ações e Serviços de Saúde (RENASES) e a Relação Nacional de Medicamentos Essenciais (RENAME).",
-        "Conheça o Contrato Organizativo da Ação Pública da Saúde (COAP).",
-        "4. Decreto nº 1.232/1994 — Transferências de recursos do Fundo Nacional de Saúde.",
-        "Estude as condições e regras para repasse regular e automático de recursos do Fundo Nacional de Saúde aos fundos de saúde estaduais, municipais e do Distrito Federal.",
-        "Compreenda a relação entre transferências de recursos, financiamento descentralizado e execução das ações e serviços de saúde.",
-        "5. Lei Complementar nº 141/2012 — Aplicação de recursos mínimos em ações e serviços públicos de saúde.",
-        "Estude os valores mínimos que devem ser aplicados anualmente pela União, estados, Distrito Federal e municípios em ações e serviços públicos de saúde.",
-        "Conheça o que pode e o que não pode ser considerado despesa com ações e serviços públicos de saúde.",
-        "Estude os critérios de rateio dos recursos de transferências e a fiscalização, avaliação e controle das despesas.",
-        "Conheça os mecanismos de transparência, prestação de contas e controle social do financiamento da saúde.",
-        "Atenção especial: diferencie financiamento do SUS, transferência fundo a fundo, aplicação mínima em saúde e prestação de contas.",
-        "Prática do Cargo 402: relacione os conceitos legais com análise de dados, acompanhamento de metas, indicadores, monitoramento de repasses e prestação de contas."
+        "Ruptura do modelo contributivo/previdenciário para o acesso universal.",
+        "Arts. 196 a 200: direito/dever, relevância pública, diretrizes, complementaridade e competências."
+      ]
+    },
+    {
+      id: "fns402-sus-aula-02",
+      concurso: "ms-fns-2026",
+      disciplina: "Legislação Federal do SUS",
+      titulo: "Aula 2 — Lei nº 8.080/1990 (Lei Orgânica da Saúde)",
+      bloco: "Conhecimentos específicos · 20 questões",
+      questoesEdital: 20,
+      resumo:
+        "Determinantes sociais, campos de atuação, vigilâncias, princípios (art. 7º), direção única, competências federativas e financiamento ascendente.",
+      conteudo:
+        "A Lei nº 8.080/1990 operacionaliza o SUS. O art. 2º reforça que o dever estatal não exclui o das pessoas, família, empresas e sociedade, e o art. 3º ancora a saúde em fatores determinantes e condicionantes (alimentação, moradia, saneamento, meio ambiente, trabalho, renda, educação, transporte, lazer e acesso a bens essenciais). O art. 6º define o campo de atuação — sujeito a alterações posteriores da lei, o que exige conferir a redação vigente. O art. 7º reúne princípios e diretrizes (universalidade, integralidade, igualdade, autonomia, informação, epidemiologia, participação, descentralização, regionalização, hierarquização e resolutividade). A direção é única em cada esfera (art. 9º) e se aplica a consórcios intermunicipais (art. 10). Nas competências (arts. 15 a 19), a União coordena nacionalmente e audita; os Estados descentralizam, apoiam e atuam supletivamente; os Municípios executam e gerem os serviços locais; o DF acumula atribuições estaduais e municipais. No financiamento e planejamento (arts. 31 a 38), os recursos ficam em conta especial fiscalizada pelo Conselho de Saúde e o planejamento é ascendente (do nível local ao federal).",
+      exemplos: [
+        "Vigilância sanitária vs. epidemiológica: fiscalizar cozinha industrial e lotes de medicamentos é vigilância sanitária; monitorar surtos e notificações compulsórias é vigilância epidemiológica.",
+        "Participação complementar (art. 26, § 4º): proprietários, administradores e dirigentes de entidades contratadas não podem exercer cargo de chefia ou função de confiança no SUS.",
+        "Planejamento ascendente (art. 36, § 2º): em regra, é vedada transferência para ação não prevista no plano de saúde, salvo emergência ou calamidade pública."
+      ],
+      exerciciosComentados: [
+        {
+          enunciado: "Consórcio intermunicipal de saúde pode dispensar a direção única prevista para o SUS.",
+          resposta: "Incorreto. O art. 10, § 1º, aplica aos consórcios administrativos intermunicipais o princípio da direção única."
+        },
+        {
+          enunciado: "Qual esfera acumula as atribuições reservadas aos Estados e aos Municípios na Lei nº 8.080/1990?",
+          resposta: "O Distrito Federal (art. 19)."
+        },
+        {
+          enunciado: "A participação da iniciativa privada no SUS substitui o dever do Estado quando há falta de médicos.",
+          resposta: "Incorreto. A participação é complementar, mediante contrato ou convênio de direito público, sem substituir a responsabilidade estatal."
+        }
+      ],
+      pontos: [
+        "Determinantes sociais, vigilâncias (sanitária x epidemiológica) e princípios do art. 7º.",
+        "Direção única, competências dos entes, consórcios e planejamento ascendente."
+      ]
+    },
+    {
+      id: "fns402-sus-aula-03",
+      concurso: "ms-fns-2026",
+      disciplina: "Legislação Federal do SUS",
+      titulo: "Aula 3 — Lei nº 8.142/1990 (Controle Social e Transferências)",
+      bloco: "Conhecimentos específicos · 20 questões",
+      questoesEdital: 20,
+      resumo:
+        "Conferência e Conselho de Saúde, convocação extraordinária, paridade e requisitos legais para transferências intergovernamentais.",
+      conteudo:
+        "A Lei nº 8.142/1990 estrutura a participação da comunidade e as transferências intergovernamentais. A Conferência de Saúde reúne-se a cada quatro anos para avaliar a situação de saúde e propor diretrizes, podendo ser convocada extraordinariamente pelo Poder Executivo ou, de forma extraordinária, pela própria Conferência ou pelo Conselho de Saúde. O Conselho de Saúde é órgão colegiado permanente e deliberativo, composto por governo, prestadores de serviço, profissionais de saúde e usuários, atuando na formulação de estratégias e no controle da execução da política (inclusive aspectos econômicos e financeiros), com paridade dos usuários em relação ao conjunto dos demais segmentos. Para receber recursos regulares e automáticos (art. 4º), o ente deve contar com Fundo de Saúde, Conselho de Saúde, Plano de Saúde, Relatórios de Gestão, contrapartida orçamentária e comissão de elaboração do PCCS.",
+      exemplos: [
+        "Conferência x Conselho: Conferência avalia e propõe diretrizes periodicamente (a cada 4 anos); Conselho acompanha, delibera e controla de forma permanente.",
+        "Conferência de Dados/Controle (Cargo 402): ausência de Conselho ativo ou de Relatórios de Gestão compromete a conformidade dos requisitos para repasses."
+      ],
+      exerciciosComentados: [
+        {
+          enunciado: "A Conferência de Saúde só pode ser convocada pelo chefe do Poder Executivo.",
+          resposta: "Incorreto. Pode ser convocada extraordinariamente pela própria Conferência ou pelo Conselho de Saúde."
+        },
+        {
+          enunciado: "Bons indicadores epidemiológicos dispensam os requisitos do art. 4º para o repasse do art. 3º.",
+          resposta: "Incorreto. Os requisitos formais (fundo, conselho, plano, relatórios, contrapartida e comissão do PCCS) são condições legais para o recebimento."
+        }
+      ],
+      pontos: [
+        "Conferência (diretrizes, a cada 4 anos) e Conselho (permanente, deliberativo e paritário).",
+        "Transferências regulares/automáticas e requisitos do art. 4º."
+      ]
+    },
+    {
+      id: "fns402-sus-aula-04",
+      concurso: "ms-fns-2026",
+      disciplina: "Legislação Federal do SUS",
+      titulo: "Aula 4 — Decreto nº 7.508/2011 (Regulamentação da Lei 8.080)",
+      bloco: "Conhecimentos específicos · 20 questões",
+      questoesEdital: 20,
+      resumo:
+        "Região de Saúde, Portas de Entrada, Mapa da Saúde, RENASES, RENAME, COAP e Comissões Intergestores.",
+      conteudo:
+        "O Decreto nº 7.508/2011 detalha a organização territorial e interfederativa do SUS. A Região de Saúde é espaço geográfico contínuo constituído por agrupamentos de municípios limítrofes, devendo conter no mínimo atenção primária, urgência e emergência, atenção psicossocial, atenção ambulatorial especializada e hospitalar, e vigilância em saúde. As Portas de Entrada são atenção primária, urgência e emergência, atenção psicossocial e serviços especiais de acesso aberto; os serviços hospitalares e ambulatoriais especializados são, em regra, referenciados. O Mapa da Saúde descreve a distribuição geográfica de ações, serviços e recursos; a RENASES consolida ações e serviços; a RENAME padroniza medicamentos essenciais; o COAP organiza a colaboração interfederativa; e as Comissões Intergestores (CIT, CIB e CIR) pactuam a gestão nas esferas nacional, estadual e regional.",
+      exemplos: [
+        "Porta de Entrada x Referência: UBS e UPA acolhem inicialmente; internação eletiva de alta complexidade segue fluxo regulado/referenciado.",
+        "Análise de rede: cruzar Mapa da Saúde com metas do COAP evidencia vazios assistenciais na Região de Saúde."
+      ],
+      exerciciosComentados: [
+        {
+          enunciado: "Atenção ambulatorial especializada e hospitalar constam entre os requisitos mínimos da Região de Saúde e também são Portas de Entrada.",
+          resposta: "Incorreto. Integram o mínimo da Região de Saúde, mas não figuram no rol de Portas de Entrada (onde entram atenção primária, urgência/emergência, psicossocial e especiais de acesso aberto)."
+        },
+        {
+          enunciado: "O que diferencia RENASES de RENAME?",
+          resposta: "RENASES abrange ações e serviços de saúde; RENAME abrange a seleção e padronização de medicamentos essenciais."
+        }
+      ],
+      pontos: [
+        "Requisitos mínimos da Região de Saúde e rol de Portas de Entrada.",
+        "Mapa da Saúde, RENASES, RENAME, COAP e Comissões Intergestores (CIT, CIB, CIR)."
+      ]
+    },
+    {
+      id: "fns402-sus-aula-05",
+      concurso: "ms-fns-2026",
+      disciplina: "Legislação Federal do SUS",
+      titulo: "Aula 5 — Decreto nº 1.232/1994 e LC nº 141/2012",
+      bloco: "Conhecimentos específicos · 20 questões",
+      questoesEdital: 20,
+      resumo:
+        "Repasse fundo a fundo, mínimos constitucionais em ASPS, classificação de despesas e aplicação ao monitoramento e prestação de contas do Cargo 402.",
+      conteudo:
+        "O Decreto nº 1.232/1994 disciplina o repasse regular e automático de recursos do Fundo Nacional de Saúde aos fundos estaduais, distrital e municipais, operando como transferência fundo a fundo distinta da celebração de convênios. A LC nº 141/2012 fixa percentuais mínimos anuais em Ações e Serviços Públicos de Saúde (12% para Estados e 15% para Municípios, com regras próprias para DF e União), critérios de rateio, fiscalização e transparência. Para o Cargo 402, o trabalho de análise de dados e controle de qualidade exige verificar se as despesas declaradas como ASPS atendem aos critérios legais (vigilância, atenção integral, capacitação, insumos específicos e saneamento nos termos da lei) e não incluem itens excluídos (como limpeza urbana genérica ou encargos previdenciários fora do enquadramento), apoiando prestação de contas e tomada de contas especial.",
+      exemplos: [
+        "Classificação em ASPS: aquisição de insumos da RENAME e capacitação de equipes do SUS entram; limpeza urbana comum ou previdência fora das regras não entram automaticamente.",
+        "Auditoria de repasses: conciliar transferências fundo a fundo com execução orçamentária e relatórios de gestão reduz risco de glosa e inconsistências."
+      ],
+      exerciciosComentados: [
+        {
+          enunciado: "Transferência fundo a fundo e convênio são sinônimos na execução financeira do SUS.",
+          resposta: "Incorreto. O repasse fundo a fundo é regular e automático entre fundos de saúde, com regramento próprio."
+        },
+        {
+          enunciado: "Quais são os percentuais mínimos anuais de aplicação em ASPS previstos para Estados e Municípios na LC nº 141/2012?",
+          resposta: "12% para os Estados e 15% para os Municípios (observadas as regras específicas de base de cálculo e do DF/União)."
+        }
+      ],
+      pontos: [
+        "Decreto nº 1.232/1994 (fundo a fundo) e LC nº 141/2012 (12% Estados, 15% Municípios).",
+        "Conferência de ASPS, transparência, prestação de contas e tomada de contas especial."
       ]
     }
   ];
