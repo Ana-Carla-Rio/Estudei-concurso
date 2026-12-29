@@ -9,6 +9,7 @@
    - Grade própria por concurso (sem misturar editais)
    - Sem fallback automático de escopo (mantém Edital como inicial)
    - Grade CETESB Técnico Administrativo alinhada ao Anexo III do Edital 02/2026
+   - Integração de MATERIAIS_FNS_CARGO_402 em dados.materiais
    - Classes visuais alinhadas ao components.css
 ========================================================= */
 
@@ -50,6 +51,7 @@
     "legislacao licitacoes": "legislacao_lgpd_licitacoes",
     "legislacao lgpd e licitacoes": "legislacao_lgpd_licitacoes",
     "legislacao do sus": "legislacao_sus",
+    "legislacao federal do sus": "legislacao_sus",
     "sus": "legislacao_sus",
     "banco de dados e sql": "banco_dados_sql",
     "banco de dados": "banco_dados_sql",
@@ -329,6 +331,14 @@
   const questoesSeed = Array.isArray(window.BANCO_QUESTOES)
     ? window.BANCO_QUESTOES
     : [];
+
+  const materiaisSeedGlobal = []
+    .concat(
+      Array.isArray(window.MATERIAIS_FNS_CARGO_402) ? window.MATERIAIS_FNS_CARGO_402 : [],
+      Array.isArray(window.MATERIAIS_CETESB_TECNICO) ? window.MATERIAIS_CETESB_TECNICO : [],
+      Array.isArray(window.MATERIAIS_LP_AULA_01) ? window.MATERIAIS_LP_AULA_01 : [],
+      Array.isArray(window.MATERIAIS_MS_402_SUS) ? window.MATERIAIS_MS_402_SUS : []
+    );
 
   let dados = {
     concursos: [],
@@ -644,6 +654,8 @@
       };
     });
 
+    const materiaisMesclados = mesclarPorId(base.materiais, materiaisSeedGlobal);
+
     const respostasNormalizadas = normalizarRespostas(base.respostas, questoesMescladas);
     const legadoSalvo = ehObjetoPlano(base.historicoLegado)
       ? base.historicoLegado
@@ -664,7 +676,7 @@
       atividades: normalizarArray(base.atividades),
       flashcards: normalizarArray(base.flashcards),
       simulados: normalizarArray(base.simulados),
-      materiais: normalizarArray(base.materiais),
+      materiais: materiaisMesclados,
       respostas: respostasNormalizadas,
       historicoLegado: {
         questoes: Number(legadoSalvo.questoes) || 0,
