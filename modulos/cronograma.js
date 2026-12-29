@@ -1,3 +1,4 @@
+
 /* =========================================================
    ESTUDEI CONCURSO
    MÓDULO: PLANEJADOR SEMANAL
@@ -20,6 +21,10 @@ window.ModuloCronograma = (() => {
     "setembro", "outubro", "novembro", "dezembro"
   ];
 
+  /* =========================================================
+     UTILITÁRIOS
+  ========================================================= */
+
   function escaparHTML(valor) {
     return String(valor ?? "").replace(/[&<>"']/g, caractere => ({
       "&": "&amp;",
@@ -30,8 +35,34 @@ window.ModuloCronograma = (() => {
     })[caractere]);
   }
 
+  // Interpreta datas ISO como datas locais, sem deslocamento de fuso.
   function dataLocal(valor) {
+    if (valor instanceof Date) {
+      return new Date(
+        valor.getFullYear(),
+        valor.getMonth(),
+        valor.getDate()
+      );
+    }
+
+    const texto = String(valor ?? "").trim();
+
+    const iso = texto.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+
+    if (iso) {
+      return new Date(
+        Number(iso[1]),
+        Number(iso[2]) - 1,
+        Number(iso[3])
+      );
+    }
+
     const data = new Date(valor);
+
+    if (Number.isNaN(data.getTime())) {
+      return new Date(NaN);
+    }
+
     return new Date(
       data.getFullYear(),
       data.getMonth(),
@@ -41,6 +72,8 @@ window.ModuloCronograma = (() => {
 
   function dataISO(valor) {
     const data = dataLocal(valor);
+
+    if (Number.isNaN(data.getTime())) return "";
 
     const ano = data.getFullYear();
     const mes = String(data.getMonth() + 1).padStart(2, "0");
@@ -65,12 +98,17 @@ window.ModuloCronograma = (() => {
   }
 
   function formatarData(valor, opcoes = {}) {
-    return new Intl.DateTimeFormat("pt-BR", opcoes)
-      .format(dataLocal(valor));
+    const data = dataLocal(valor);
+
+    if (Number.isNaN(data.getTime())) return "";
+
+    return new Intl.DateTimeFormat("pt-BR", opcoes).format(data);
   }
 
   function emitirEvento(nome, detalhe = {}) {
-    containerAtual?.dispatchEvent(
+    if (!containerAtual) return;
+
+    containerAtual.dispatchEvent(
       new CustomEvent(`cronograma:${nome}`, {
         bubbles: true,
         detail: detalhe
@@ -86,8 +124,25 @@ window.ModuloCronograma = (() => {
       return `${inicio.getDate()} a ${fim.getDate()} de ${MESES[fim.getMonth()]} de ${fim.getFullYear()}`;
     }
 
-    return `${formatarData(inicio, { day: "2-digit", month: "short" })} a ${formatarData(fim, { day: "2-digit", month: "short", year: "numeric" })}`;
+    return `${formatarData(inicio, {
+      day: "2-digit",
+      month: "short"
+    })} a ${formatarData(fim, {
+      day: "2-digit",
+      month: "short",
+      year: "numeric"
+    })}`;
   }
+
+  function obterAtividadePorId(id) {
+    return (window.__cronogramaAtividades || []).find(
+      atividade => String(atividade.id) === String(id)
+    );
+  }
+
+  /* =========================================================
+     RENDERIZAÇÃO
+  ========================================================= */
 
   function renderizar(atividades = []) {
     const container = document.getElementById("cronogramaContainer");
@@ -98,18 +153,17 @@ window.ModuloCronograma = (() => {
 
     const lista = Array.isArray(atividades) ? atividades : [];
 
-    // Disponibiliza os dados para edição e filtros.
     window.__cronogramaAtividades = lista;
 
     const inicio = dataISO(semanaAtual);
     const fim = dataISO(somarDias(semanaAtual, 6));
     const hoje = dataISO(new Date());
 
-    const atividadesSemana = lista.filter(atividade =>
-      atividade.data &&
-      atividade.data >= inicio &&
-      atividade.data <= fim
-    );
+    const atividadesSemana = lista.filter(atividade => {
+      const data = dataISO(atividade.data);
+
+      return data && data >= inicio && data <= fim;
+    });
 
     const concluidas = atividadesSemana.filter(
       atividade => atividade.concluida
@@ -118,7 +172,8 @@ window.ModuloCronograma = (() => {
     const pendentes = atividadesSemana.length - concluidas;
 
     const minutos = atividadesSemana.reduce(
-      (total, atividade) => total + (Number(atividade.duracao) || 0),
+      (total, atividade) =>
+        total + (Number(atividade.duracao) || 0),
       0
     );
 
@@ -128,17 +183,17 @@ window.ModuloCronograma = (() => {
 
     const concursos = [...new Set(
       lista.map(a => a.concurso).filter(Boolean)
-    )];
+    )].sort((a, b) => a.localeCompare(b, "pt-BR"));
 
     const disciplinas = [...new Set(
       lista.map(a => a.disciplina).filter(Boolean)
-    )];
+    )].sort((a, b) => a.localeCompare(b, "pt-BR"));
 
     const diasHTML = DIAS.map((nome, indice) => {
       const data = dataISO(somarDias(semanaAtual, indice));
 
       const tarefas = atividadesSemana
-        .filter(atividade => atividade.data === data)
+        .filter(atividade => dataISO(atividade.data) === data)
         .sort((a, b) =>
           String(a.horario || "").localeCompare(
             String(b.horario || "")
@@ -149,7 +204,7 @@ window.ModuloCronograma = (() => {
         ? tarefas.map(atividade => {
             const id = escaparHTML(atividade.id);
             const concluida = Boolean(atividade.concluida);
-            const atrasada = !concluida && atividade.data < hoje;
+            const atrasada = !concluida && data < hoje;
 
             const status = concluida
               ? "concluida"
@@ -196,6 +251,12 @@ window.ModuloCronograma = (() => {
                   </span>
                 ` : ""}
 
+                ${atividade.observacoes ? `
+                  <p class="plan-observations">
+                    ${escaparHTML(atividade.observacoes)}
+                  </p>
+                ` : ""}
+
                 <div class="plan-card-actions">
                   <button
                     type="button"
@@ -230,7 +291,9 @@ window.ModuloCronograma = (() => {
         <section class="plan-day ${data === hoje ? "is-today" : ""}">
           <header class="plan-day-header">
             <span>${nome}</span>
-            <strong>${formatarData(data, { day: "2-digit" })}</strong>
+            <strong>${formatarData(data, {
+              day: "2-digit"
+            })}</strong>
           </header>
 
           <div class="plan-day-content">
@@ -304,7 +367,14 @@ window.ModuloCronograma = (() => {
             </span>
           </div>
 
-          <div class="plan-progress-track">
+          <div
+            class="plan-progress-track"
+            role="progressbar"
+            aria-valuenow="${percentual}"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-label="Progresso semanal"
+          >
             <span style="width: ${percentual}%"></span>
           </div>
         </section>
@@ -501,6 +571,10 @@ window.ModuloCronograma = (() => {
     aplicarFiltros();
   }
 
+  /* =========================================================
+     EVENTOS
+  ========================================================= */
+
   function configurarEventos(container) {
     if (container.dataset.planEvents === "1") return;
 
@@ -508,7 +582,7 @@ window.ModuloCronograma = (() => {
 
     container.addEventListener("click", evento => {
       const botao = evento.target.closest("[data-plan-action]");
-      if (!botao) return;
+      if (!botao || !container.contains(botao)) return;
 
       const acao = botao.dataset.planAction;
       const id = botao.dataset.id;
@@ -541,11 +615,11 @@ window.ModuloCronograma = (() => {
       }
 
       if (acao === "edit") {
-        const atividade = window.__cronogramaAtividades?.find(
-          item => String(item.id) === String(id)
-        );
+        const atividade = obterAtividadePorId(id);
 
-        if (atividade) abrirFormulario("", atividade);
+        if (atividade) {
+          abrirFormulario("", atividade);
+        }
       }
 
       if (acao === "delete") {
@@ -559,14 +633,35 @@ window.ModuloCronograma = (() => {
       evento.preventDefault();
 
       const formulario = evento.target;
+
+      if (!formulario.reportValidity()) return;
+
       const formularioDados = Object.fromEntries(
         new FormData(formulario).entries()
       );
 
-      formularioDados.duracao = Number(formularioDados.duracao) || 0;
+      formularioDados.titulo = String(
+        formularioDados.titulo || ""
+      ).trim();
+
+      formularioDados.duracao = Math.max(
+        0,
+        Number(formularioDados.duracao) || 0
+      );
+
+      formularioDados.concurso = String(
+        formularioDados.concurso || ""
+      ).trim();
+
+      formularioDados.disciplina = String(
+        formularioDados.disciplina || ""
+      ).trim();
+
+      formularioDados.observacoes = String(
+        formularioDados.observacoes || ""
+      ).trim();
 
       emitirEvento("save", formularioDados);
-      fecharFormulario();
     });
 
     container.addEventListener("change", evento => {
@@ -577,7 +672,18 @@ window.ModuloCronograma = (() => {
         aplicarFiltros();
       }
     });
+
+    // Fecha o modal ao pressionar ESC.
+    container.addEventListener("keydown", evento => {
+      if (evento.key === "Escape") {
+        fecharFormulario();
+      }
+    });
   }
+
+  /* =========================================================
+     FORMULÁRIO
+  ========================================================= */
 
   function abrirFormulario(data = "", atividade = null) {
     const modal = containerAtual?.querySelector("#planModal");
@@ -591,23 +697,36 @@ window.ModuloCronograma = (() => {
     formulario.elements.titulo.value = atividade?.titulo || "";
     formulario.elements.concurso.value = atividade?.concurso || "";
     formulario.elements.disciplina.value = atividade?.disciplina || "";
+
     formulario.elements.data.value =
-      atividade?.data || data || dataISO(new Date());
+      atividade?.data
+        ? dataISO(atividade.data)
+        : data || dataISO(new Date());
+
     formulario.elements.horario.value = atividade?.horario || "";
     formulario.elements.duracao.value = atividade?.duracao || "";
-    formulario.elements.observacoes.value = atividade?.observacoes || "";
+    formulario.elements.observacoes.value =
+      atividade?.observacoes || "";
 
     containerAtual.querySelector("#planModalTitle").textContent =
       atividade ? "Editar atividade" : "Nova atividade";
 
     modal.hidden = false;
+
     formulario.elements.titulo.focus();
   }
 
   function fecharFormulario() {
     const modal = containerAtual?.querySelector("#planModal");
-    if (modal) modal.hidden = true;
+
+    if (modal) {
+      modal.hidden = true;
+    }
   }
+
+  /* =========================================================
+     FILTROS
+  ========================================================= */
 
   function aplicarFiltros() {
     if (!containerAtual) return;
@@ -619,17 +738,37 @@ window.ModuloCronograma = (() => {
       containerAtual.querySelector("#planFilterSubject")?.value || "";
 
     containerAtual.querySelectorAll(".plan-card").forEach(card => {
-      const atividade = window.__cronogramaAtividades?.find(
-        item => String(item.id) === String(card.dataset.atividadeId)
+      const atividade = obterAtividadePorId(
+        card.dataset.atividadeId
       );
 
-      const visivel = atividade &&
+      const visivel = Boolean(
+        atividade &&
         (!concurso || atividade.concurso === concurso) &&
-        (!disciplina || atividade.disciplina === disciplina);
+        (!disciplina || atividade.disciplina === disciplina)
+      );
 
       card.hidden = !visivel;
     });
+
+    containerAtual.querySelectorAll(".plan-day").forEach(dia => {
+      const cardsVisiveis = [
+        ...dia.querySelectorAll(".plan-card")
+      ].some(card => !card.hidden);
+
+      const possuiCards = dia.querySelector(".plan-card");
+
+      const vazio = dia.querySelector(".plan-empty-day");
+
+      if (vazio) {
+        vazio.hidden = Boolean(possuiCards && !cardsVisiveis);
+      }
+    });
   }
+
+  /* =========================================================
+     CRUD
+  ========================================================= */
 
   function adicionar(dados, novaAtividade) {
     if (!dados || !novaAtividade) return false;
@@ -638,18 +777,22 @@ window.ModuloCronograma = (() => {
       dados.atividades = [];
     }
 
-    const titulo = String(novaAtividade.titulo || "").trim();
+    const titulo = String(
+      novaAtividade.titulo || ""
+    ).trim();
 
-    if (!titulo || !novaAtividade.data) return false;
+    const data = dataISO(novaAtividade.data);
+
+    if (!titulo || !data) return false;
 
     const id = novaAtividade.id ||
       `atividade-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
-    if (dados.atividades.some(
+    const existe = dados.atividades.some(
       atividade => String(atividade.id) === String(id)
-    )) {
-      return false;
-    }
+    );
+
+    if (existe) return false;
 
     dados.atividades.push({
       ...novaAtividade,
@@ -657,11 +800,12 @@ window.ModuloCronograma = (() => {
       titulo,
       concurso: String(novaAtividade.concurso || "").trim(),
       disciplina: String(novaAtividade.disciplina || "").trim(),
-      data: String(novaAtividade.data),
+      data,
       horario: String(novaAtividade.horario || ""),
       duracao: Number(novaAtividade.duracao) || 0,
       observacoes: String(novaAtividade.observacoes || "").trim(),
-      concluida: Boolean(novaAtividade.concluida)
+      concluida: Boolean(novaAtividade.concluida),
+      criadaEm: novaAtividade.criadaEm || new Date().toISOString()
     });
 
     return true;
@@ -675,6 +819,7 @@ window.ModuloCronograma = (() => {
     if (!atividade) return false;
 
     atividade.concluida = !atividade.concluida;
+
     return true;
   }
 
@@ -690,10 +835,15 @@ window.ModuloCronograma = (() => {
     return dados.atividades.length < quantidadeInicial;
   }
 
+  /* =========================================================
+     API PÚBLICA
+  ========================================================= */
+
   return {
     renderizar,
     adicionar,
     concluir,
     remover
   };
+
 })();
