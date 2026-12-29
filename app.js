@@ -7,6 +7,8 @@
    - Origem de outras provas (DATAPREV / Avalia) isolada
    - Histórico fiel ao total real (legado apenas quando sem respostas)
    - Grade própria por concurso (sem misturar editais)
+   - Fallback automático de escopo quando Edital = 0
+   - Classes visuais alinhadas ao components.css
 ========================================================= */
 
 (() => {
@@ -276,7 +278,9 @@
 
       return normalizarArray(seedConcursos).map(item => {
         const existente = mapaSeed.get(String(item.id));
-        return existente ? { ...item, ...existente, id: item.id, nome: item.nome, cargo: item.cargo } : { ...item };
+        return existente
+          ? { ...item, ...existente, id: item.id, nome: item.nome, cargo: item.cargo }
+          : { ...item };
       });
     }
 
@@ -603,11 +607,10 @@
     if (!itens.length) {
       const resumo = concurso?.foco || concurso?.descricao || "";
       return `
-        <article class="card material-card">
-          <h3>Material de estudo — ${esc(disciplinaObj.nome)}</h3>
+        <article class="card material-card material-compacto">
+          <h3>${esc(disciplinaObj.nome)}</h3>
           <p>${esc(
-            resumo ||
-            "Conteúdo programático pendente de cadastro para esta disciplina."
+            resumo || "Resumo do edital ainda não cadastrado para esta disciplina."
           )}</p>
         </article>
       `;
@@ -643,6 +646,33 @@
       .join("");
   }
 
+  function obterMetaOrigemQuestao(questao) {
+    if (refConcursoQuestao(questao)) {
+      return {
+        tipo: "edital",
+        rotulo: "Vinculada ao edital",
+        cardClasse: "origem-edital",
+        badgeClasse: ""
+      };
+    }
+
+    if (ehOrigemExterna(questao)) {
+      return {
+        tipo: "complementar",
+        rotulo: `Complementar (${questao.concursoOrigem})`,
+        cardClasse: "origem-complementar",
+        badgeClasse: "complementar"
+      };
+    }
+
+    return {
+      tipo: "geral",
+      rotulo: "Banco geral",
+      cardClasse: "origem-geral",
+      badgeClasse: "geral"
+    };
+  }
+
   function renderQuestoesDisciplina(listaQuestoes) {
     if (!listaQuestoes.length) {
       return `
@@ -659,11 +689,7 @@
         const respondida = Boolean(registro);
         const gabarito = indiceCorreto(q);
         const alternativas = obterAlternativas(q);
-        const origem = refConcursoQuestao(q)
-          ? "Vinculada ao edital"
-          : ehOrigemExterna(q)
-            ? `Complementar (${q.concursoOrigem})`
-            : "Banco geral";
+        const metaOrigem = obterMetaOrigemQuestao(q);
 
         const altsHtml = alternativas
           .map((alt, i) => {
@@ -702,9 +728,9 @@
           : "";
 
         return `
-          <article class="card questao-card">
+          <article class="card questao-card ${metaOrigem.cardClasse}">
             <div class="questao-topo">
-              <span><strong>Questão ${idx + 1}</strong> · ${esc(origem)}</span>
+              <span><strong>Questão ${idx + 1}</strong> · <span class="badge-origem ${metaOrigem.badgeClasse}">${esc(metaOrigem.rotulo)}</span></span>
               ${q.banca ? `<span class="badge">${esc(q.banca)}${q.ano ? ` ${esc(q.ano)}` : ""}</span>` : ""}
             </div>
             <p class="enunciado">${esc(q.enunciado || q.pergunta || "")}</p>
@@ -764,12 +790,29 @@
 
     dados.disciplinaAtiva = disciplinaAtivaObj.chave;
 
+    const qtdVinc = disciplinaAtivaObj.vinculadas.length;
+    const qtdGeral = disciplinaAtivaObj.gerais.length;
+    const qtdOutras = disciplinaAtivaObj.externas.length;
+
+    let escopoEfetivo = dados.escopoQuestoes;
+    let fallbackAviso = "";
+
+    if (escopoEfetivo === "vinculadas" && qtdVinc === 0) {
+      if (qtdGeral > 0) {
+        escopoEfetivo = "geral";
+        fallbackAviso = "Sem questões vinculadas ao edital nesta disciplina — a exibir Banco geral.";
+      } else if (qtdOutras > 0) {
+        escopoEfetivo = "outras";
+        fallbackAviso = "Sem questões vinculadas ao edital nesta disciplina — a exibir Outras provas (complementares).";
+      }
+    }
+
     let questoesBaseDisc = [];
-    if (dados.escopoQuestoes === "geral") {
+    if (escopoEfetivo === "geral") {
       questoesBaseDisc = disciplinaAtivaObj.gerais;
-    } else if (dados.escopoQuestoes === "outras") {
+    } else if (escopoEfetivo === "outras") {
       questoesBaseDisc = disciplinaAtivaObj.externas;
-    } else if (dados.escopoQuestoes === "todos") {
+    } else if (escopoEfetivo === "todos") {
       questoesBaseDisc = disciplinaAtivaObj.vinculadas.concat(
         disciplinaAtivaObj.gerais,
         disciplinaAtivaObj.externas
@@ -837,19 +880,21 @@
       </nav>
 
       <div class="escopo-questoes-bar">
-        <button type="button" class="btn-secondary ${dados.escopoQuestoes === "vinculadas" ? "active" : ""}" data-escopo="vinculadas">
-          Edital (${disciplinaAtivaObj.vinculadas.length})
+        <button type="button" class="btn-secondary ${escopoEfetivo === "vinculadas" ? "active" : ""}" data-escopo="vinculadas">
+          Edital (${qtdVinc})
         </button>
-        <button type="button" class="btn-secondary ${dados.escopoQuestoes === "geral" ? "active" : ""}" data-escopo="geral">
-          Banco geral (${disciplinaAtivaObj.gerais.length})
+        <button type="button" class="btn-secondary ${escopoEfetivo === "geral" ? "active" : ""}" data-escopo="geral">
+          Banco geral (${qtdGeral})
         </button>
-        <button type="button" class="btn-secondary ${dados.escopoQuestoes === "outras" ? "active" : ""}" data-escopo="outras">
-          Outras provas (${disciplinaAtivaObj.externas.length})
+        <button type="button" class="btn-secondary ${escopoEfetivo === "outras" ? "active" : ""}" data-escopo="outras">
+          Outras provas (${qtdOutras})
         </button>
-        <button type="button" class="btn-secondary ${dados.escopoQuestoes === "todos" ? "active" : ""}" data-escopo="todos">
-          Tudo (${disciplinaAtivaObj.vinculadas.length + disciplinaAtivaObj.gerais.length + disciplinaAtivaObj.externas.length})
+        <button type="button" class="btn-secondary ${escopoEfetivo === "todos" ? "active" : ""}" data-escopo="todos">
+          Tudo (${qtdVinc + qtdGeral + qtdOutras})
         </button>
       </div>
+
+      ${fallbackAviso ? `<p class="concurso-meta" style="margin-bottom: 14px;">${esc(fallbackAviso)}</p>` : ""}
 
       <section class="disciplina-conteudo">
         <div class="bloco-materiais">
@@ -944,90 +989,6 @@
         "aria-expanded",
         String(Boolean(sidebar?.classList.contains("open")))
       );
-    });
-
-    $("btn-export-data")?.addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(dados, null, 2)], {
-        type: "application/json"
-      });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `estudei-concurso-${new Date().toISOString().slice(0, 10)}.json`;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      URL.revokeObjectURL(url);
-      mostrarToast("Backup exportado.");
-    });
-
-    $("input-import-data")?.addEventListener("change", evento => {
-      const arquivo = evento.target.files?.[0];
-      if (!arquivo) return;
-
-      const leitor = new FileReader();
-      leitor.onload = () => {
-        try {
-          const importado = JSON.parse(leitor.result);
-          if (!ehObjetoPlano(importado)) throw new Error("JSON inválido.");
-
-          if (!confirm("Substituir os dados atuais pelo backup?")) {
-            return;
-          }
-
-          const respostasImportadas = normalizarRespostas(
-            importado.respostas,
-            normalizarArray(importado.questoes).length
-              ? normalizarArray(importado.questoes)
-              : dados.questoes
-          );
-
-          dados = {
-            ...dados,
-            ...importado,
-            concursos: resolverConcursos(importado.concursos, concursosSeed),
-            questoes: normalizarArray(importado.questoes).length
-              ? normalizarArray(importado.questoes)
-              : dados.questoes,
-            atividades: normalizarArray(importado.atividades),
-            flashcards: normalizarArray(importado.flashcards),
-            simulados: normalizarArray(importado.simulados),
-            materiais: normalizarArray(importado.materiais),
-            respostas: respostasImportadas,
-            historicoLegado: {
-              questoes:
-                Object.keys(respostasImportadas).length === 0
-                  ? Number(importado.historico?.questoes) || 0
-                  : 0,
-              acertos:
-                Object.keys(respostasImportadas).length === 0
-                  ? Number(importado.historico?.acertos) || 0
-                  : 0
-            },
-            historico: {
-              questoes: 0,
-              acertos: 0,
-              segundosEstudados: 0,
-              ...(ehObjetoPlano(importado.historico) ? importado.historico : {})
-            },
-            busca: ""
-          };
-
-          recalcularHistorico();
-          salvarDados();
-
-          if ($("buscaGlobal")) $("buscaGlobal").value = "";
-          renderAbasConcursos();
-          renderConteudoConcurso();
-          mostrarToast("Backup importado.");
-        } catch (erro) {
-          console.error(erro);
-          mostrarToast("Arquivo JSON inválido.");
-        } finally {
-          evento.target.value = "";
-        }
-      };
-      leitor.readAsText(arquivo);
     });
   }
 
