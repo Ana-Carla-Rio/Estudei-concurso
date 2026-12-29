@@ -1,314 +1,361 @@
+/* =========================================================
+   ESTUDEI CONCURSO
+   Versão simples: abas por concurso
+========================================================= */
 
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f8f8f5">
-  <meta name="description" content="Painel de estudos para organização e acompanhamento de concursos públicos.">
+(() => {
+  "use strict";
 
-  <title>Estudei Concurso - Painel de Estudos</title>
+  const CHAVE_RESPOSTAS = "estudei_concurso_respostas_v1";
 
-  <!-- ÍCONE DA ABA DO NAVEGADOR -->
-  <link
-    rel="icon"
-    type="image/png"
-    href="./assets/icons/favicon-estudei.png"
-  >
+  const concursos = Array.isArray(window.ConcursosIniciais)
+    ? window.ConcursosIniciais
+    : Array.isArray(window.CONCURSOS_ALVO)
+      ? window.CONCURSOS_ALVO
+      : [];
 
-  <!-- ESTILOS PRINCIPAIS -->
-  <link rel="stylesheet" href="css/styles.css">
-  <link rel="stylesheet" href="css/components.css">
-  <link rel="stylesheet" href="css/responsive.css">
+  const questoes = Array.isArray(window.BANCO_QUESTOES)
+    ? window.BANCO_QUESTOES
+    : [];
 
-  <!-- ESTILO DO CRONOGRAMA -->
-  <link rel="stylesheet" href="css/cronograma.css">
-</head>
+  let estado = {
+    concursoAtivo: concursos[0]?.id || "",
+    abaInterna: "conteudo",
+    respostas: {}
+  };
 
-<body>
+  function carregarEstado() {
+    try {
+      const salvo = JSON.parse(
+        localStorage.getItem(CHAVE_RESPOSTAS) || "{}"
+      );
 
-  <!-- =====================================
-       BARRA SUPERIOR
-  ====================================== -->
-  <header class="gmail-topbar">
+      if (salvo && typeof salvo === "object" && !Array.isArray(salvo)) {
+        estado = {
+          concursoAtivo: salvo.concursoAtivo || estado.concursoAtivo,
+          abaInterna: salvo.abaInterna || "conteudo",
+          respostas:
+            salvo.respostas &&
+            typeof salvo.respostas === "object" &&
+            !Array.isArray(salvo.respostas)
+              ? salvo.respostas
+              : {}
+        };
+      }
+    } catch (_) {}
 
-    <button
-      type="button"
-      class="icon-btn"
-      id="menuToggle"
-      aria-label="Alternar barra lateral"
-      aria-expanded="true"
-    >
-      Menu
-    </button>
+    const existe = concursos.some(
+      c => String(c.id) === String(estado.concursoAtivo)
+    );
 
-    <!-- LOGOTIPO OFICIAL -->
-    <div class="gmail-brand">
-      <img
-        src="./assets/images/logo-estudei.png"
-        alt="Estudei Concurso"
-        class="gmail-logo"
-      >
-    </div>
+    if (!existe && concursos[0]) {
+      estado.concursoAtivo = concursos[0].id;
+    }
+  }
 
-    <!-- BUSCA GLOBAL -->
-    <input
-      type="search"
-      class="gmail-search"
-      id="buscaGlobal"
-      placeholder="Buscar editais, questões ou tópicos"
-      aria-label="Buscar no painel"
-    >
+  function salvarEstado() {
+    try {
+      localStorage.setItem(CHAVE_RESPOSTAS, JSON.stringify(estado));
+    } catch (_) {}
+  }
 
-    <!-- DATA ATUAL -->
-    <span
-      class="today-date"
-      id="currentDate"
-    ></span>
+  function esc(valor) {
+    return String(valor ?? "").replace(/[&<>"']/g, caractere => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    })[caractere]);
+  }
 
-  </header>
+  function configurarData() {
+    const campo = document.getElementById("currentDate");
+    if (!campo) return;
 
+    campo.textContent = new Intl.DateTimeFormat("pt-BR", {
+      weekday: "long",
+      day: "2-digit",
+      month: "long",
+      year: "numeric"
+    }).format(new Date());
+  }
 
-  <!-- =====================================
-       ESTRUTURA PRINCIPAL
-  ====================================== -->
-  <div class="gmail-shell">
+  function indiceCorreto(questao) {
+    const correta = questao?.correta;
 
-    <!-- =====================================
-         MENU LATERAL
-    ====================================== -->
-    <aside
-      class="gmail-sidebar"
-      id="gmailSidebar"
-    >
+    if (typeof correta === "number") return correta;
 
-      <!-- NOVO CONCURSO -->
-      <button
-        type="button"
-        class="gmail-compose"
-        id="acaoPrincipal"
-      >
-        + <span class="compose-label">Novo concurso</span>
-      </button>
+    const texto = String(correta ?? "").trim().toUpperCase();
+    if (/^[0-9]+$/.test(texto)) return Number(texto);
 
-      <!-- NAVEGAÇÃO -->
-      <nav
-        class="gmail-nav"
-        aria-label="Seções do painel"
-      >
+    return ["A", "B", "C", "D", "E"].indexOf(texto);
+  }
 
-        <button
-          type="button"
-          class="gmail-tab active"
-          data-section="dashboard"
-          aria-current="page"
-        >
-          <span class="tab-label">Visão geral</span>
-        </button>
+  function questoesDoConcurso(concursoId) {
+    return questoes.filter(q => {
+      const ref = q.concurso ?? q.concursoId ?? q.edital ?? "";
+      return String(ref) === String(concursoId);
+    });
+  }
 
-        <button
-          type="button"
-          class="gmail-tab"
-          data-section="concursos"
-        >
-          <span class="tab-label">Meus concursos</span>
-        </button>
+  function renderAbas() {
+    const nav = document.getElementById("abasConcursos");
+    if (!nav) return;
 
-        <button
-          type="button"
-          class="gmail-tab"
-          data-section="questoes"
-        >
-          <span class="tab-label">Questões</span>
-        </button>
+    if (!concursos.length) {
+      nav.innerHTML = "<p>Nenhum concurso encontrado.</p>";
+      return;
+    }
 
-        <button
-          type="button"
-          class="gmail-tab"
-          data-section="simulados"
-        >
-          <span class="tab-label">Simulados</span>
-        </button>
+    nav.innerHTML = concursos
+      .map(concurso => {
+        const ativo = String(concurso.id) === String(estado.concursoAtivo);
+        const nome = concurso.nome || concurso.orgao || concurso.id;
 
-        <button
-          type="button"
-          class="gmail-tab"
-          data-section="cronograma"
-        >
-          <span class="tab-label">Cronograma</span>
-        </button>
-
-        <button
-          type="button"
-          class="gmail-tab"
-          data-section="flashcards"
-        >
-          <span class="tab-label">Flashcards</span>
-        </button>
-
-        <button
-          type="button"
-          class="gmail-tab"
-          data-section="pomodoro"
-        >
-          <span class="tab-label">Pomodoro</span>
-        </button>
-
-        <button
-          type="button"
-          class="gmail-tab"
-          data-section="progresso"
-        >
-          <span class="tab-label">Meu progresso</span>
-        </button>
-
-      </nav>
-
-      <!-- FERRAMENTAS -->
-      <div class="sidebar-tools">
-
-        <button
-          type="button"
-          class="tool-btn"
-          id="btn-export-data"
-        >
-          Exportar
-        </button>
-
-        <label
-          class="tool-btn"
-          for="input-import-data"
-        >
-          Importar
-
-          <input
-            type="file"
-            id="input-import-data"
-            accept="application/json,.json"
-            hidden
+        return `
+          <button
+            type="button"
+            class="gmail-tab ${ativo ? "active" : ""}"
+            data-concurso="${esc(concurso.id)}"
+            ${ativo ? 'aria-current="page"' : ""}
           >
-        </label>
+            <span class="tab-label">${esc(nome)}</span>
+          </button>
+        `;
+      })
+      .join("");
+  }
 
+  function renderAbaConteudo(concurso) {
+    const topicos = Array.isArray(concurso.topicos) ? concurso.topicos : [];
+
+    if (!topicos.length) {
+      return `
+        <article class="card">
+          <h3>Conteúdo do edital</h3>
+          <p>${esc(
+            concurso.foco ||
+            "Adicione os tópicos de estudo deste concurso em data/concursos.js (campo topicos)."
+          )}</p>
+        </article>
+      `;
+    }
+
+    return topicos
+      .map(topico => {
+        if (typeof topico === "string") {
+          return `<article class="card"><p>${esc(topico)}</p></article>`;
+        }
+
+        return `
+          <article class="card">
+            <h3>${esc(topico.titulo || "Tópico")}</h3>
+            ${topico.resumo ? `<p>${esc(topico.resumo)}</p>` : ""}
+          </article>
+        `;
+      })
+      .join("");
+  }
+
+  function renderAbaQuestoes(lista) {
+    if (!lista.length) {
+      return `
+        <article class="card">
+          <p>Nenhuma questão vinculada a este concurso ainda.</p>
+        </article>
+      `;
+    }
+
+    return lista
+      .map((q, idx) => {
+        const escolhida = estado.respostas[q.id];
+        const respondida = escolhida !== undefined;
+        const gabarito = indiceCorreto(q);
+        const alternativas = Array.isArray(q.alternativas)
+          ? q.alternativas
+          : Array.isArray(q.opcoes)
+            ? q.opcoes
+            : [];
+
+        const botoes = alternativas
+          .map((alt, i) => {
+            let classe = "btn-secondary";
+            if (respondida) {
+              if (i === gabarito) classe = "btn-primary";
+              else if (i === Number(escolhida)) classe = "btn-remover";
+            }
+
+            return `
+              <button
+                type="button"
+                class="${classe}"
+                data-qid="${esc(q.id)}"
+                data-alt="${i}"
+                ${respondida ? "disabled" : ""}
+              >
+                ${String.fromCharCode(65 + i)}) ${esc(alt)}
+              </button>
+            `;
+          })
+          .join("");
+
+        const feedback = respondida
+          ? `<p class="feedback">
+              ${
+                Number(escolhida) === gabarito
+                  ? "Correta!"
+                  : `Incorreta. Gabarito: ${String.fromCharCode(65 + gabarito)}.`
+              }
+              ${q.explicacao ? ` ${esc(q.explicacao)}` : ""}
+            </p>`
+          : "";
+
+        return `
+          <article class="card">
+            <p><strong>Questão ${idx + 1}</strong> · ${esc(q.disciplina || "Geral")}</p>
+            <p>${esc(q.enunciado || q.pergunta || "")}</p>
+            <div class="card-actions">${botoes}</div>
+            ${feedback}
+          </article>
+        `;
+      })
+      .join("");
+  }
+
+  function renderAbaResumo(concurso, total, respondidas, acertos) {
+    const pct = respondidas ? Math.round((acertos / respondidas) * 100) : 0;
+
+    return `
+      <div class="stats-grid">
+        <article class="stat-card">
+          <span class="stat-label">Questões</span>
+          <strong class="stat-value">${total}</strong>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Respondidas</span>
+          <strong class="stat-value">${respondidas}</strong>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Acertos</span>
+          <strong class="stat-value">${acertos} (${pct}%)</strong>
+        </article>
       </div>
+      <article class="card">
+        <p><strong>Concurso:</strong> ${esc(concurso.nome || concurso.orgao || "-")}</p>
+        <p><strong>Cargo:</strong> ${esc(concurso.cargo || "-")}</p>
+        <p><strong>Banca:</strong> ${esc(concurso.banca || "-")}</p>
+        <p><strong>Prova:</strong> ${esc(concurso.janelaProva || concurso.data || "A definir")}</p>
+      </article>
+    `;
+  }
 
-    </aside>
+  function renderConteudo() {
+    const container = document.getElementById("conteudoConcurso");
+    if (!container) return;
 
+    const concurso =
+      concursos.find(c => String(c.id) === String(estado.concursoAtivo)) ||
+      concursos[0];
 
-    <!-- =====================================
-         CONTEÚDO PRINCIPAL
-    ====================================== -->
-    <main class="gmail-main">
+    if (!concurso) {
+      container.innerHTML =
+        "<p>Nenhum concurso encontrado em data/concursos.js.</p>";
+      return;
+    }
 
-      <div class="gmail-sheet">
+    const listaQuestoes = questoesDoConcurso(concurso.id);
+    const respondidas = listaQuestoes.filter(
+      q => estado.respostas[q.id] !== undefined
+    );
+    const acertos = respondidas.filter(
+      q => Number(estado.respostas[q.id]) === indiceCorreto(q)
+    ).length;
 
-        <!-- VISÃO GERAL -->
-        <section
-          class="page-section active"
-          id="dashboard"
-        >
-          <div id="dashboardContainer"></div>
-        </section>
+    let corpo = "";
+    if (estado.abaInterna === "conteudo") {
+      corpo = renderAbaConteudo(concurso);
+    } else if (estado.abaInterna === "questoes") {
+      corpo = renderAbaQuestoes(listaQuestoes);
+    } else {
+      corpo = renderAbaResumo(
+        concurso,
+        listaQuestoes.length,
+        respondidas.length,
+        acertos
+      );
+    }
 
-        <!-- CONCURSOS -->
-        <section
-          class="page-section"
-          id="concursos"
-        >
-          <div id="concursosContainer"></div>
-        </section>
+    container.innerHTML = `
+      <header class="section-header">
+        <div>
+          <h2>${esc(concurso.nome || concurso.orgao || concurso.id)}</h2>
+          <p>
+            <strong>Cargo:</strong> ${esc(concurso.cargo || "-")} ·
+            <strong>Banca:</strong> ${esc(concurso.banca || "-")} ·
+            <strong>Prova:</strong> ${esc(concurso.janelaProva || concurso.data || "A definir")}
+          </p>
+        </div>
 
-        <!-- QUESTÕES -->
-        <section
-          class="page-section"
-          id="questoes"
-        >
-          <div id="questoesContainer"></div>
-        </section>
+        <div class="card-actions">
+          <button
+            type="button"
+            class="${estado.abaInterna === "conteudo" ? "btn-primary" : "btn-secondary"}"
+            data-subtab="conteudo"
+          >
+            Conteúdo
+          </button>
+          <button
+            type="button"
+            class="${estado.abaInterna === "questoes" ? "btn-primary" : "btn-secondary"}"
+            data-subtab="questoes"
+          >
+            Questões (${listaQuestoes.length})
+          </button>
+          <button
+            type="button"
+            class="${estado.abaInterna === "resumo" ? "btn-primary" : "btn-secondary"}"
+            data-subtab="resumo"
+          >
+            Resumo
+          </button>
+        </div>
+      </header>
 
-        <!-- SIMULADOS -->
-        <section
-          class="page-section"
-          id="simulados"
-        >
-          <div id="simuladosContainer"></div>
-        </section>
+      <div class="cards-grid">${corpo}</div>
+    `;
+  }
 
-        <!-- CRONOGRAMA -->
-        <section
-          class="page-section"
-          id="cronograma"
-        >
-          <div id="cronogramaContainer"></div>
-        </section>
+  document.addEventListener("click", evento => {
+    const aba = evento.target.closest("[data-concurso]");
+    if (aba) {
+      estado.concursoAtivo = aba.dataset.concurso;
+      salvarEstado();
+      renderAbas();
+      renderConteudo();
+      return;
+    }
 
-        <!-- FLASHCARDS -->
-        <section
-          class="page-section"
-          id="flashcards"
-        >
-          <div id="flashcardsContainer"></div>
-        </section>
+    const sub = evento.target.closest("[data-subtab]");
+    if (sub) {
+      estado.abaInterna = sub.dataset.subtab;
+      salvarEstado();
+      renderConteudo();
+      return;
+    }
 
-        <!-- POMODORO -->
-        <section
-          class="page-section"
-          id="pomodoro"
-        >
-          <div id="pomodoroContainer"></div>
-        </section>
+    const btnQuestao = evento.target.closest("[data-qid][data-alt]");
+    if (btnQuestao) {
+      const qid = btnQuestao.dataset.qid;
+      if (estado.respostas[qid] !== undefined) return;
+      estado.respostas[qid] = Number(btnQuestao.dataset.alt);
+      salvarEstado();
+      renderConteudo();
+    }
+  });
 
-        <!-- PROGRESSO -->
-        <section
-          class="page-section"
-          id="progresso"
-        >
-          <div id="progressoContainer"></div>
-        </section>
-
-      </div>
-
-    </main>
-
-  </div>
-
-
-  <!-- =====================================
-       NOTIFICAÇÕES
-  ====================================== -->
-  <div
-    id="toast"
-    class="toast"
-    role="status"
-    aria-live="polite"
-    hidden
-  ></div>
-
-
-  <!-- =====================================
-       ARQUIVOS DE DADOS
-  ====================================== -->
-  <script src="data/concursos.js"></script>
-  <script src="data/questoes.js"></script>
-  <script src="data/flashcards.js"></script>
-
-
-  <!-- =====================================
-       MÓDULOS
-  ====================================== -->
-  <script src="modulos/dashboard.js"></script>
-  <script src="modulos/concursos.js"></script>
-  <script src="modulos/questoes.js"></script>
-  <script src="modulos/simulados.js"></script>
-  <script src="modulos/cronograma.js"></script>
-  <script src="modulos/flashcards.js"></script>
-  <script src="modulos/pomodoro.js"></script>
-  <script src="modulos/progresso.js"></script>
-
-
-  <!-- =====================================
-       APLICAÇÃO PRINCIPAL
-  ====================================== -->
-  <script src="app.js"></script>
-
-</body>
-</html>
+  carregarEstado();
+  configurarData();
+  renderAbas();
+  renderConteudo();
+})();
