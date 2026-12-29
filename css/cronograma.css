@@ -1,480 +1,671 @@
+
 /* =========================================================
-   CRONOGRAMA - PLANEJADOR SEMANAL
+   ESTUDEI CONCURSO
+   CRONOGRAMA SEMANAL
+   Tema verde pastel
 ========================================================= */
 
-.cronograma-pagina {
-  width: 100%;
-  max-width: 1280px;
-  margin: 0 auto;
-  padding-bottom: 28px;
-  color: var(--text);
+:root {
+  --cronograma-bg: #e7f1e7;
+  --cronograma-fg: #628267;
+  --cronograma-border: #d5e4d5;
+  --cronograma-soft: #f4f8f2;
+  --cronograma-white: #ffffff;
+  --cronograma-text: #344438;
+  --cronograma-muted: #849286;
+  --cronograma-danger: #c76b6b;
+  --cronograma-success: #6d9674;
+  --cronograma-shadow: 0 5px 18px rgba(66, 94, 69, 0.07);
 }
+
+/* =========================================================
+   CONTAINER GERAL
+========================================================= */
+
+#cronogramaContainer {
+  width: 100%;
+  min-width: 0;
+  color: var(--cronograma-text);
+}
+
+.plan-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  width: 100%;
+  animation: planFadeIn 0.25s ease;
+}
+
+@keyframes planFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =========================================================
+   CABEÇALHO
+========================================================= */
 
 .plan-header {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  align-items: flex-start;
-  gap: 20px;
-  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 18px;
 }
 
-.plan-eyebrow {
-  display: inline-block;
-  margin-bottom: 8px;
-  color: var(--cronograma-fg);
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 1.5px;
+.plan-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
 }
 
-.plan-header h2 {
-  margin: 0 0 7px;
-  font-size: 27px;
-  letter-spacing: -0.7px;
-}
-
-.plan-header p {
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.6;
-}
-
-.plan-primary,
-.plan-secondary {
-  min-height: 40px;
-  padding: 10px 15px;
-  border-radius: 10px;
-  font-size: 12px;
+.plan-title {
+  margin: 0;
+  color: var(--cronograma-text);
+  font-size: 1.65rem;
   font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.plan-subtitle {
+  margin: 0;
+  color: var(--cronograma-muted);
+  font-size: 0.9rem;
+}
+
+.plan-header-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+/* =========================================================
+   BOTÕES
+========================================================= */
+
+.plan-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 39px;
+  padding: 9px 15px;
+  border: 1px solid var(--cronograma-border);
+  border-radius: 10px;
+  background: var(--cronograma-white);
+  color: var(--cronograma-fg);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
   cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
 }
 
-.plan-primary {
-  border: 1px solid var(--cronograma-fg);
+.plan-btn:hover {
+  background: var(--cronograma-soft);
+  border-color: var(--cronograma-fg);
+}
+
+.plan-btn:active {
+  transform: scale(0.98);
+}
+
+.plan-btn-primary {
+  border-color: var(--cronograma-fg);
   background: var(--cronograma-fg);
-  color: #fff;
+  color: #ffffff;
 }
 
-.plan-primary:hover {
-  filter: brightness(.96);
+.plan-btn-primary:hover {
+  border-color: #526f57;
+  background: #526f57;
+  color: #ffffff;
 }
 
-.plan-secondary {
-  border: 1px solid var(--border);
-  background: #fff;
-  color: var(--text);
+.plan-btn-danger {
+  border-color: #efdada;
+  color: var(--cronograma-danger);
 }
 
-/* Indicadores */
+.plan-btn-danger:hover {
+  background: #fff3f3;
+  border-color: #e5bcbc;
+}
+
+.plan-btn-icon {
+  width: 35px;
+  min-width: 35px;
+  height: 35px;
+  min-height: 35px;
+  padding: 0;
+  border-radius: 9px;
+  font-size: 1rem;
+}
+
+/* =========================================================
+   NAVEGAÇÃO SEMANAL
+========================================================= */
+
+.plan-week-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 15px 17px;
+  border: 1px solid var(--cronograma-border);
+  border-radius: 14px;
+  background: var(--cronograma-soft);
+}
+
+.plan-week-controls {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.plan-week-label {
+  margin: 0;
+  color: var(--cronograma-text);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.plan-week-range {
+  color: var(--cronograma-muted);
+  font-size: 0.82rem;
+}
+
+/* =========================================================
+   INDICADORES
+========================================================= */
 
 .plan-summary {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 13px;
-  margin-bottom: 17px;
 }
 
-.plan-stat {
+.plan-summary-card {
   display: flex;
   flex-direction: column;
-  gap: 9px;
-  min-height: 94px;
+  justify-content: center;
+  gap: 8px;
+  min-height: 108px;
   padding: 17px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--cronograma-border);
   border-radius: 14px;
-  background: #fff;
+  background: var(--cronograma-white);
+  box-shadow: var(--cronograma-shadow);
 }
 
-.plan-stat span {
-  color: var(--muted);
-  font-size: 11px;
+.plan-summary-label {
+  color: var(--cronograma-muted);
+  font-size: 0.79rem;
+  font-weight: 500;
 }
 
-.plan-stat strong {
-  font-size: 25px;
+.plan-summary-value {
+  color: var(--cronograma-fg);
+  font-size: 1.7rem;
+  font-weight: 750;
   line-height: 1.1;
 }
 
-/* Progresso */
-
-.plan-progress {
-  padding: 17px 19px;
-  margin-bottom: 22px;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  background: #fff;
+.plan-summary-description {
+  color: var(--cronograma-muted);
+  font-size: 0.75rem;
 }
 
-.plan-progress-info {
+/* =========================================================
+   PROGRESSO SEMANAL
+========================================================= */
+
+.plan-progress-card {
   display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid var(--cronograma-border);
+  border-radius: 14px;
+  background: var(--cronograma-white);
+}
+
+.plan-progress-heading {
+  display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 12px;
 }
 
-.plan-progress-info strong {
-  font-size: 12px;
+.plan-progress-title {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
 }
 
-.plan-progress-info span {
-  color: var(--muted);
-  font-size: 11px;
+.plan-progress-percentage {
+  color: var(--cronograma-fg);
+  font-size: 0.9rem;
+  font-weight: 700;
 }
 
 .plan-progress-track {
-  height: 8px;
+  width: 100%;
+  height: 9px;
   overflow: hidden;
   border-radius: 20px;
-  background: #edf1eb;
+  background: #edf2eb;
 }
 
-.plan-progress-track span {
-  display: block;
+.plan-progress-fill {
   height: 100%;
   border-radius: inherit;
   background: var(--cronograma-fg);
-  transition: width .2s ease;
+  transition: width 0.3s ease;
 }
 
-/* Calendário */
-
-.plan-calendar {
-  padding: 19px;
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  background: #fff;
-}
-
-.plan-calendar-toolbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 15px;
-  margin-bottom: 17px;
-}
-
-.plan-week-title h3 {
-  margin: 0 0 4px;
-  font-size: 17px;
-  text-transform: capitalize;
-}
-
-.plan-week-title span {
-  color: var(--muted);
-  font-size: 11px;
-}
-
-.plan-week-actions {
-  display: flex;
-  gap: 7px;
-}
-
-.plan-week-actions button {
-  min-width: 36px;
-  height: 35px;
-  padding: 0 10px;
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  background: #fff;
-  color: var(--text);
-  font-size: 12px;
-  cursor: pointer;
-}
-
-.plan-week-actions button:hover {
-  background: var(--cronograma-bg);
-  border-color: var(--cronograma-bg);
-}
-
-/* Filtros */
+/* =========================================================
+   FILTROS
+========================================================= */
 
 .plan-filters {
   display: flex;
+  align-items: center;
+  flex-wrap: wrap;
   gap: 12px;
-  margin-bottom: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--cronograma-border);
+  border-radius: 13px;
+  background: var(--cronograma-white);
 }
 
-.plan-filters label,
-.plan-field {
+.plan-filter-group {
   display: flex;
   flex: 1;
   flex-direction: column;
   gap: 6px;
-  color: #555550;
-  font-size: 11px;
-  font-weight: 700;
+  min-width: 180px;
 }
 
-.plan-filters select,
-.plan-field input,
-.plan-field textarea {
+.plan-filter-label {
+  color: var(--cronograma-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.plan-filter-select {
   width: 100%;
   min-height: 39px;
-  padding: 9px 11px;
-  border: 1px solid #e5e5df;
+  padding: 8px 11px;
+  border: 1px solid var(--cronograma-border);
   border-radius: 9px;
-  background: #fff;
-  color: var(--text);
-  font: inherit;
-  font-size: 12px;
   outline: none;
+  background: #ffffff;
+  color: var(--cronograma-text);
+  font: inherit;
+  font-size: 0.84rem;
 }
 
-.plan-field textarea {
-  resize: vertical;
-}
-
-.plan-filters select:focus,
-.plan-field input:focus,
-.plan-field textarea:focus {
+.plan-filter-select:focus {
   border-color: var(--cronograma-fg);
-  box-shadow: 0 0 0 3px rgba(98, 130, 103, .11);
+  box-shadow: 0 0 0 3px rgba(98, 130, 103, 0.12);
 }
 
-/* Colunas dos dias */
+/* =========================================================
+   CALENDÁRIO SEMANAL
+========================================================= */
 
-.plan-week-grid {
+.plan-calendar {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 9px;
+  gap: 10px;
+  width: 100%;
   align-items: stretch;
 }
 
 .plan-day {
   display: flex;
   flex-direction: column;
+  gap: 12px;
   min-width: 0;
-  min-height: 230px;
-  padding: 9px;
-  border: 1px solid #eceee8;
-  border-radius: 12px;
-  background: #fcfcfa;
+  min-height: 245px;
+  padding: 11px;
+  border: 1px solid var(--cronograma-border);
+  border-radius: 13px;
+  background: var(--cronograma-soft);
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
 }
 
 .plan-day.is-today {
-  border-color: #a8bea9;
-  background: #f8fbf7;
+  border: 2px solid var(--cronograma-fg);
+  background: #f0f6ee;
+}
+
+.plan-day.is-empty {
+  background: #fafcf9;
 }
 
 .plan-day-header {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  flex-direction: column;
   gap: 5px;
-  padding: 3px 2px 10px;
-  border-bottom: 1px solid #eceee8;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--cronograma-border);
 }
 
-.plan-day-header span {
-  color: #66665f;
-  font-size: 10px;
+.plan-day-name {
+  color: var(--cronograma-muted);
+  font-size: 0.74rem;
   font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
-.plan-day-header strong {
-  display: grid;
-  width: 27px;
-  height: 27px;
-  place-items: center;
-  border-radius: 50%;
-  background: #f0f1ec;
-  font-size: 11px;
+.plan-day-number {
+  color: var(--cronograma-text);
+  font-size: 1.35rem;
+  font-weight: 750;
 }
 
-.plan-day.is-today .plan-day-header strong {
-  background: var(--cronograma-bg);
-  color: var(--cronograma-fg);
+.plan-day-count {
+  color: var(--cronograma-muted);
+  font-size: 0.7rem;
 }
 
-.plan-day-content {
+.plan-day-activities {
   display: flex;
-  flex: 1;
+  flex-direction: column;
+  gap: 9px;
+  min-height: 80px;
+}
+
+.plan-day-empty {
+  margin: auto 0;
+  padding: 15px 3px;
+  color: #a0aa9e;
+  font-size: 0.76rem;
+  text-align: center;
+}
+
+/* =========================================================
+   CARTÕES DE ATIVIDADES
+========================================================= */
+
+.plan-activity {
+  display: flex;
   flex-direction: column;
   gap: 8px;
-  padding-top: 9px;
-}
-
-.plan-empty-day {
-  padding: 18px 3px;
-  color: #a1a19a;
-  text-align: center;
-  font-size: 10px;
-}
-
-/* Cards das atividades */
-
-.plan-card {
-  min-width: 0;
-  padding: 9px;
-  border: 1px solid #e7e9e2;
+  padding: 11px;
+  border: 1px solid #dce8d9;
   border-left: 3px solid var(--cronograma-fg);
   border-radius: 9px;
-  background: #fff;
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(66, 94, 69, 0.04);
 }
 
-.plan-card.is-done {
-  opacity: .72;
-  border-left-color: #9aa99a;
+.plan-activity.is-completed {
+  border-left-color: #9eafa0;
+  background: #f5f8f4;
+  opacity: 0.78;
 }
 
-.plan-card.is-done h4 {
+.plan-activity.is-completed .plan-activity-title {
+  color: #89968a;
   text-decoration: line-through;
 }
 
-.plan-card-top {
+.plan-activity-header {
   display: flex;
-  flex-wrap: wrap;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 4px;
-  margin-bottom: 7px;
-}
-
-.plan-time,
-.plan-status,
-.plan-duration {
-  color: var(--muted);
-  font-size: 9px;
-}
-
-.plan-status {
-  padding: 3px 5px;
-  border-radius: 5px;
-  background: #f2f2ee;
-}
-
-.plan-status.concluida {
-  background: #e7f1e7;
-  color: #628267;
-}
-
-.plan-status.atrasada {
-  background: #f8e5e2;
-  color: #a45f58;
-}
-
-.plan-card h4 {
-  margin: 0 0 5px;
-  font-size: 11px;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-}
-
-.plan-subject,
-.plan-contest {
-  margin: 0 0 4px;
-  color: #77776f;
-  font-size: 9px;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-}
-
-.plan-duration {
-  display: inline-block;
-  margin-top: 3px;
-}
-
-.plan-card-actions {
-  display: flex;
-  flex-wrap: wrap;
   gap: 5px;
-  margin-top: 8px;
-  padding-top: 7px;
-  border-top: 1px solid #f0f0ec;
 }
 
-.plan-card-actions button {
-  padding: 3px 0;
-  border: 0;
-  background: transparent;
-  color: var(--cronograma-fg);
-  font-size: 9px;
+.plan-activity-title {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--cronograma-text);
+  font-size: 0.82rem;
   font-weight: 700;
-  cursor: pointer;
+  line-height: 1.4;
 }
 
-.plan-card-actions button:last-child {
-  color: #a45f58;
+.plan-activity-discipline {
+  display: inline-flex;
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 4px 7px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--cronograma-bg);
+  color: var(--cronograma-fg);
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.plan-add-day {
-  width: 100%;
-  margin-top: 9px;
-  padding: 7px 3px;
-  border: 1px dashed #d7ded4;
+.plan-activity-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: var(--cronograma-muted);
+  font-size: 0.72rem;
+}
+
+.plan-activity-meta span {
+  overflow-wrap: anywhere;
+}
+
+.plan-activity-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  padding-top: 7px;
+  border-top: 1px solid #edf2eb;
+}
+
+.plan-activity-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 27px;
+  height: 27px;
+  padding: 0;
+  border: 1px solid transparent;
   border-radius: 7px;
   background: transparent;
   color: var(--cronograma-fg);
-  font-size: 10px;
+  font: inherit;
+  font-size: 0.8rem;
   cursor: pointer;
 }
 
-.plan-add-day:hover {
-  background: var(--cronograma-bg);
+.plan-activity-actions button:hover {
+  border-color: var(--cronograma-border);
+  background: var(--cronograma-soft);
 }
 
-.plan-card[hidden] {
-  display: none;
+.plan-activity-actions button[data-action="delete"]:hover {
+  border-color: #efdada;
+  background: #fff3f3;
+  color: var(--cronograma-danger);
 }
 
-/* Modal de cadastro e edição */
+/* =========================================================
+   ÁREA DE ATIVIDADES E BOTÃO DE ADIÇÃO
+========================================================= */
 
-.plan-modal[hidden] {
-  display: none;
+.plan-day-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 32px;
+  margin-top: auto;
+  padding: 6px;
+  border: 1px dashed #c9dac8;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--cronograma-fg);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: background 0.2s ease;
 }
+
+.plan-day-add:hover {
+  background: #e9f2e7;
+}
+
+/* =========================================================
+   MODAL
+========================================================= */
 
 .plan-modal {
   position: fixed;
   z-index: 1000;
   inset: 0;
-  display: grid;
-  place-items: center;
-  padding: 18px;
-}
-
-.plan-modal-backdrop {
-  position: absolute;
-  inset: 0;
-  background: rgba(35, 38, 32, .38);
-}
-
-.plan-modal-panel {
-  position: relative;
-  width: min(620px, 100%);
-  max-height: 90vh;
-  overflow: auto;
-  padding: 23px;
-  border: 1px solid var(--border);
-  border-radius: 17px;
-  background: #fff;
-  box-shadow: 0 18px 55px rgba(30, 35, 25, .18);
-}
-
-.plan-modal-panel > header {
   display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(38, 52, 40, 0.45);
+  backdrop-filter: blur(3px);
+}
+
+.plan-modal[hidden] {
+  display: none !important;
+}
+
+.plan-modal-content {
+  width: min(100%, 540px);
+  max-height: min(90vh, 760px);
+  overflow-y: auto;
+  padding: 25px;
+  border: 1px solid var(--cronograma-border);
+  border-radius: 17px;
+  background: #ffffff;
+  box-shadow: 0 18px 60px rgba(30, 50, 33, 0.18);
+  animation: planModalIn 0.2s ease;
+}
+
+@keyframes planModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.plan-modal-header {
+  display: flex;
+  align-items: center;
   justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 20px;
+  gap: 12px;
+  margin-bottom: 22px;
 }
 
-.plan-modal-panel > header h3 {
+.plan-modal-title {
   margin: 0;
-  font-size: 20px;
+  color: var(--cronograma-text);
+  font-size: 1.2rem;
+  font-weight: 700;
 }
 
-.plan-modal-panel > header button {
-  width: 32px;
-  height: 32px;
-  border: 0;
-  border-radius: 8px;
-  background: #f5f5f1;
-  font-size: 22px;
+.plan-modal-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--cronograma-border);
+  border-radius: 9px;
+  background: #ffffff;
+  color: var(--cronograma-muted);
+  font-size: 1.1rem;
   cursor: pointer;
 }
 
-.plan-modal-panel form {
+.plan-modal-close:hover {
+  background: var(--cronograma-soft);
+  color: var(--cronograma-text);
+}
+
+/* =========================================================
+   FORMULÁRIO
+========================================================= */
+
+.plan-form {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 15px;
+}
+
+.plan-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.plan-form-label {
+  color: var(--cronograma-text);
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+
+.plan-form-label .required {
+  color: var(--cronograma-danger);
+}
+
+.plan-form-control {
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 12px;
+  border: 1px solid var(--cronograma-border);
+  border-radius: 9px;
+  outline: none;
+  background: #ffffff;
+  color: var(--cronograma-text);
+  font: inherit;
+  font-size: 0.87rem;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.plan-form-control:focus {
+  border-color: var(--cronograma-fg);
+  box-shadow: 0 0 0 3px rgba(98, 130, 103, 0.12);
+}
+
+.plan-form-control::placeholder {
+  color: #a7b0a5;
+}
+
+.plan-form-control textarea,
+textarea.plan-form-control {
+  min-height: 95px;
+  resize: vertical;
 }
 
 .plan-form-row {
@@ -483,60 +674,226 @@
   gap: 12px;
 }
 
-.plan-form-row-three {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.plan-modal-panel footer {
+.plan-form-actions {
   display: flex;
   justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 9px;
-  margin-top: 5px;
+  margin-top: 8px;
+  padding-top: 17px;
+  border-top: 1px solid var(--cronograma-border);
 }
 
-/* Responsividade */
+/* =========================================================
+   ESTADOS
+========================================================= */
 
-@media (max-width: 1050px) {
-  .plan-week-grid {
+.plan-status {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  padding: 4px 8px;
+  border-radius: 20px;
+  background: #edf5ec;
+  color: var(--cronograma-success);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.plan-status.pending {
+  background: #f8f2e8;
+  color: #a17c43;
+}
+
+.plan-status.completed {
+  background: #edf5ec;
+  color: var(--cronograma-success);
+}
+
+/* =========================================================
+   ESTADO VAZIO
+========================================================= */
+
+.plan-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 180px;
+  padding: 25px;
+  border: 1px dashed var(--cronograma-border);
+  border-radius: 13px;
+  background: var(--cronograma-soft);
+  text-align: center;
+}
+
+.plan-empty-title {
+  margin: 0;
+  color: var(--cronograma-text);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.plan-empty-description {
+  max-width: 340px;
+  margin: 0;
+  color: var(--cronograma-muted);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+/* =========================================================
+   ACESSIBILIDADE
+========================================================= */
+
+#cronogramaContainer button:focus-visible,
+#cronogramaContainer input:focus-visible,
+#cronogramaContainer select:focus-visible,
+#cronogramaContainer textarea:focus-visible {
+  outline: 3px solid rgba(98, 130, 103, 0.3);
+  outline-offset: 2px;
+}
+
+#cronogramaContainer button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* =========================================================
+   RESPONSIVIDADE
+========================================================= */
+
+@media (max-width: 1100px) {
+  .plan-calendar {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
-  .plan-day {
-    min-height: 190px;
+  .plan-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 680px) {
+@media (max-width: 700px) {
+  .plan-wrapper {
+    gap: 16px;
+  }
+
   .plan-header {
+    align-items: flex-start;
     flex-direction: column;
+  }
+
+  .plan-header-actions {
+    width: 100%;
+  }
+
+  .plan-header-actions .plan-btn {
+    flex: 1;
+  }
+
+  .plan-title {
+    font-size: 1.4rem;
+  }
+
+  .plan-calendar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .plan-day {
+    min-height: 210px;
+  }
+
+  .plan-summary {
+    gap: 9px;
+  }
+
+  .plan-summary-card {
+    min-height: 95px;
+    padding: 13px;
+  }
+
+  .plan-summary-value {
+    font-size: 1.4rem;
+  }
+
+  .plan-week-navigation {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .plan-week-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .plan-filters {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .plan-filter-group {
+    min-width: 100%;
+  }
+}
+
+@media (max-width: 420px) {
+  .plan-calendar {
+    grid-template-columns: 1fr;
+  }
+
+  .plan-day {
+    min-height: 150px;
   }
 
   .plan-summary {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .plan-calendar {
-    padding: 12px;
+  .plan-modal {
+    padding: 10px;
   }
 
-  .plan-week-grid {
+  .plan-modal-content {
+    padding: 18px;
+  }
+
+  .plan-form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .plan-form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .plan-form-actions .plan-btn {
+    width: 100%;
+  }
+}
+
+/* =========================================================
+   IMPRESSÃO
+========================================================= */
+
+@media print {
+  .plan-header-actions,
+  .plan-week-controls,
+  .plan-filters,
+  .plan-day-add,
+  .plan-activity-actions {
+    display: none !important;
+  }
+
+  .plan-calendar {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .plan-day {
-    min-height: 170px;
+    break-inside: avoid;
   }
 
-  .plan-filters {
-    flex-direction: column;
-  }
-
-  .plan-calendar-toolbar {
-    align-items: flex-start;
-  }
-
-  .plan-form-row,
-  .plan-form-row-three {
-    grid-template-columns: 1fr;
+  .plan-wrapper {
+    gap: 12px;
   }
 }
