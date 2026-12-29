@@ -1,3 +1,7 @@
+/* =========================================================
+   ESTUDEI CONCURSO
+   ESTILOS PRINCIPAIS
+========================================================= */
 
 :root {
   /* BASE */
@@ -241,12 +245,12 @@ button {
 .gmail-nav {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
 }
 
 .gmail-tab {
-  --pill-bg: #f0eafa;
-  --pill-fg: #70558f;
+  --pill-bg: var(--tab-pastel, #f0eafa);
+  --pill-fg: #343434;
 
   display: flex;
   align-items: center;
@@ -260,18 +264,20 @@ button {
   border: 0;
   border-radius: 0 999px 999px 0;
 
-  background: transparent;
-  color: #555550;
+  background: var(--pill-bg);
+  color: var(--pill-fg);
 
   text-align: left;
   font-weight: 500;
+  opacity: 0.88;
 
   transition:
     background 0.2s ease,
-    color 0.2s ease;
+    color 0.2s ease,
+    opacity 0.2s ease;
 }
 
-/* CORES INDIVIDUAIS DAS ABAS */
+/* CORES INDIVIDUAIS DAS ABAS (SE USADAS) */
 
 .gmail-tab[data-section="dashboard"] {
   --pill-bg: var(--dashboard-bg);
@@ -316,15 +322,18 @@ button {
 /* HOVER */
 
 .gmail-tab:hover {
-  background: #efefeb;
+  opacity: 1;
+  filter: brightness(0.97);
 }
 
 /* ABA ATIVA */
 
 .gmail-tab.active {
   background: var(--pill-bg);
-  color: var(--pill-fg);
+  color: #262623;
   font-weight: 700;
+  opacity: 1;
+  box-shadow: inset 4px 0 0 rgba(0, 0, 0, 0.22);
 }
 
 /* =========================================================
@@ -486,7 +495,7 @@ button {
 }
 
 /* =========================================================
-   BOTÕES DAS QUESTÕES
+   BOTÕES ESPECÍFICOS
 ========================================================= */
 
 [data-responder-qid] {
@@ -499,29 +508,17 @@ button {
   background: #dce8f7;
 }
 
-/* =========================================================
-   BOTÕES DO CRONOGRAMA
-========================================================= */
-
 [data-toggle-ativ] {
   background: var(--cronograma-bg);
   color: var(--cronograma-fg);
   border-color: transparent;
 }
 
-/* =========================================================
-   POMODORO
-========================================================= */
-
 [data-pomo] {
   background: var(--pomodoro-bg);
   color: var(--pomodoro-fg);
   border-color: transparent;
 }
-
-/* =========================================================
-   FLASHCARDS
-========================================================= */
 
 #fcVirar {
   background: var(--flashcards-bg);
