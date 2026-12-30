@@ -318,6 +318,7 @@
   text-align: center;
   font-size: 13px;
 }
+
 /* Flashcards interativos */
 
 .flashcards-grid {
@@ -368,4 +369,102 @@
 
 .flashcard-frente {
   font-weight: 700;
+}
+
+/* Cronograma */
+
+.cronograma-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cronograma-resumo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+}
+
+.cronograma-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: var(--surface-soft);
+}
+
+.cronograma-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.cronograma-valor {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.cronograma-sub {
+  font-size: 12px;
+  color: #555550;
+}
+
+.cronograma-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 12px;
+}
+
+.cronograma-disc-card {
+  padding: 13px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cronograma-disc-topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.cronograma-barra {
+  height: 7px;
+  border-radius: 999px;
+  background: #e6e6df;
+  overflow: hidden;
+  margin-top: 2px;
+}
+
+.cronograma-barra-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--ok-fg);
+  transition: width 0.25s ease;
+}
+
+.cronograma-atividades {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cronograma-atv-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  font-size: 13px;
 }
