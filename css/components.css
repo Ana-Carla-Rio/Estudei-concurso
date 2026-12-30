@@ -152,6 +152,34 @@
   padding-left: 18px;
 }
 
+.material-resumo {
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+
+.material-conteudo {
+  color: #4a4a45;
+  font-size: 13px;
+  line-height: 1.65;
+  margin-bottom: 10px;
+}
+
+.material-sub {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+}
+
+.material-sub strong {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--text);
+  font-size: 12px;
+}
+
 .material-card.material-compacto {
   padding: 13px 16px;
   background: var(--surface-soft);
