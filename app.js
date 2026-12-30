@@ -3,7 +3,7 @@
    Hub por concurso -> disciplinas -> materiais e questões
    - Preserva estudei_concurso_v1 sem perda de dados
    - Diferencia abas da CETESB pelo cargo
-   - Paleta pastel sem azul/lavanda
+   - Cores pastéis específicas por concurso
    - Origem de outras provas (DATAPREV / Avalia) isolada
    - Histórico fiel ao total real
    - Contagem regressiva de prova e alerta de mesma data
@@ -17,12 +17,21 @@
 
   const CHAVE_DADOS = "estudei_concurso_v1";
 
+  const CORES_POR_CONCURSO = {
+    "cetesb-tecnico-2026": "#dceeff", // azul bebê pastel
+    "cetesb-tec-adm-2026": "#dceeff", // fallback azul bebê pastel
+    "cetesb-ti-2026": "#fce4ec",      // rosa bebê pastel
+    "trt4-ti-2026": "#ffe8d6",        // laranja pastel
+    "sp-aguas-2026": "#f5e6b8",       // amarelo queimado pastel
+    "ms-fns-2026": "#dff3e4"          // verde pastel
+  };
+
   const PALETA_PASTEL = [
-    "#fce8e6",
-    "#e6f4ea",
-    "#fef7e0",
-    "#f5ebe0",
-    "#eef0ea"
+    "#dceeff",
+    "#fce4ec",
+    "#ffe8d6",
+    "#f5e6b8",
+    "#dff3e4"
   ];
 
   const ALIASES_DISCIPLINA = {
@@ -681,7 +690,7 @@
       .map((concurso, i) => {
         const id = String(concurso.id);
         const ativa = id === String(dados.concursoAtivo);
-        const cor = PALETA_PASTEL[i % PALETA_PASTEL.length];
+        const cor = CORES_POR_CONCURSO[id] || PALETA_PASTEL[i % PALETA_PASTEL.length];
         const rotulo = rotuloAbaConcurso(concurso, dados.concursos);
         return `
           <button
