@@ -8,6 +8,7 @@
    - Histórico fiel ao total real
    - Contagem regressiva de prova e alerta de mesma data
    - Indicador de tempo estudado em tempo real
+   - Aba dedicada para Aulas
    - Flashcards interativos (clicar para virar frente/verso)
    - Integração de MATERIAIS_FNS_CARGO_402 em dados.materiais
 ========================================================= */
@@ -553,7 +554,7 @@
     const escopoSalvo = String(base.escopoQuestoes || "vinculadas");
     const escopoValido = ["vinculadas", "geral", "outras", "todos"].includes(escopoSalvo) ? escopoSalvo : "vinculadas";
     const secaoSalva = String(base.secaoAtiva || "hub");
-    const secaoValida = ["hub", "simulados", "flashcards", "cronograma"].includes(secaoSalva) ? secaoSalva : "hub";
+    const secaoValida = ["hub", "aulas", "simulados", "flashcards", "cronograma"].includes(secaoSalva) ? secaoSalva : "hub";
 
     dados = {
       ...base,
@@ -1018,27 +1019,36 @@
       .join("");
 
     const corpoHtml =
-      dados.secaoAtiva === "hub"
+      dados.secaoAtiva === "aulas"
         ? `
-          <div class="escopo-questoes-bar">
-            <button type="button" class="btn-secondary ${escopoAtivo === "vinculadas" ? "active" : ""}" data-escopo="vinculadas">Edital (${qtdVinc})</button>
-            <button type="button" class="btn-secondary ${escopoAtivo === "geral" ? "active" : ""}" data-escopo="geral">Banco geral (${qtdGeral})</button>
-            <button type="button" class="btn-secondary ${escopoAtivo === "outras" ? "active" : ""}" data-escopo="outras">Outras provas (${qtdOutras})</button>
-            <button type="button" class="btn-secondary ${escopoAtivo === "todos" ? "active" : ""}" data-escopo="todos">Tudo (${qtdVinc + qtdGeral + qtdOutras})</button>
-          </div>
-
           <section class="disciplina-conteudo">
             <div class="bloco-materiais">
-              <h3 class="bloco-titulo">Materiais e resumos</h3>
+              <h3 class="bloco-titulo">Aulas — ${esc(disciplinaAtivaObj.nome)}</h3>
               <div class="cards-stack">${renderMateriais(disciplinaAtivaObj, concurso)}</div>
-            </div>
-            <div class="bloco-questoes">
-              <h3 class="bloco-titulo">Questões (${questoesExibidas.length})</h3>
-              <div class="cards-stack">${renderQuestoesDisciplina(questoesExibidas)}</div>
             </div>
           </section>
         `
-        : renderSecaoComplementar(concurso, todasDisciplinas);
+        : dados.secaoAtiva === "hub"
+          ? `
+            <div class="escopo-questoes-bar">
+              <button type="button" class="btn-secondary ${escopoAtivo === "vinculadas" ? "active" : ""}" data-escopo="vinculadas">Edital (${qtdVinc})</button>
+              <button type="button" class="btn-secondary ${escopoAtivo === "geral" ? "active" : ""}" data-escopo="geral">Banco geral (${qtdGeral})</button>
+              <button type="button" class="btn-secondary ${escopoAtivo === "outras" ? "active" : ""}" data-escopo="outras">Outras provas (${qtdOutras})</button>
+              <button type="button" class="btn-secondary ${escopoAtivo === "todos" ? "active" : ""}" data-escopo="todos">Tudo (${qtdVinc + qtdGeral + qtdOutras})</button>
+            </div>
+
+            <section class="disciplina-conteudo">
+              <div class="bloco-materiais">
+                <h3 class="bloco-titulo">Materiais e resumos</h3>
+                <div class="cards-stack">${renderMateriais(disciplinaAtivaObj, concurso)}</div>
+              </div>
+              <div class="bloco-questoes">
+                <h3 class="bloco-titulo">Questões (${questoesExibidas.length})</h3>
+                <div class="cards-stack">${renderQuestoesDisciplina(questoesExibidas)}</div>
+              </div>
+            </section>
+          `
+          : renderSecaoComplementar(concurso, todasDisciplinas);
 
     container.innerHTML = `
       <header class="concurso-header">
@@ -1063,6 +1073,7 @@
 
       <div class="escopo-questoes-bar" aria-label="Modos de estudo">
         <button type="button" class="btn-secondary ${dados.secaoAtiva === "hub" ? "active" : ""}" data-secao="hub">Hub e questões</button>
+        <button type="button" class="btn-secondary ${dados.secaoAtiva === "aulas" ? "active" : ""}" data-secao="aulas">Aulas</button>
         <button type="button" class="btn-secondary ${dados.secaoAtiva === "simulados" ? "active" : ""}" data-secao="simulados">Simulados</button>
         <button type="button" class="btn-secondary ${dados.secaoAtiva === "flashcards" ? "active" : ""}" data-secao="flashcards">Flashcards</button>
         <button type="button" class="btn-secondary ${dados.secaoAtiva === "cronograma" ? "active" : ""}" data-secao="cronograma">Cronograma</button>
@@ -1104,7 +1115,7 @@
       const tabDisc = evento.target.closest("[data-disciplina-chave]");
       if (tabDisc) {
         dados.disciplinaAtiva = tabDisc.dataset.disciplinaChave;
-        dados.secaoAtiva = "hub";
+        if (dados.secaoAtiva !== "aulas") dados.secaoAtiva = "hub";
         salvarDados();
         renderConteudoConcurso();
         return;
