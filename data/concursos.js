@@ -11,13 +11,13 @@
       protocolo: "126880303",
       prioridade: "Alta",
       status: "Inscrição confirmada",
-      janelaProva: "",
+      dataProva: "2027-02-21",
+      janelaProva: "21/02/2027",
       disciplinas: [],
       pesos: [],
       atribuicoes: [],
       detalhamentoDisciplinas: {}
     },
-
     {
       id: "cetesb-ti-2026",
       nome: "CETESB",
@@ -27,13 +27,13 @@
       protocolo: "126836452",
       prioridade: "Alta",
       status: "Inscrição confirmada",
-      janelaProva: "",
+      dataProva: "2027-02-21",
+      janelaProva: "21/02/2027",
       disciplinas: [],
       pesos: [],
       atribuicoes: [],
       detalhamentoDisciplinas: {}
     },
-
     {
       id: "trt4-ti-2026",
       nome: "TRT da 4ª Região",
@@ -43,22 +43,23 @@
       protocolo: "126835205",
       prioridade: "Alta",
       status: "Inscrição confirmada",
-      janelaProva: "",
+      dataProva: "2027-01-31",
+      janelaProva: "31/01/2027",
       disciplinas: [],
       pesos: [],
       atribuicoes: [],
       detalhamentoDisciplinas: {}
     },
-
     {
       id: "sp-aguas-2026",
       nome: "SP Águas",
       orgao: "Agência de Águas do Estado de São Paulo",
       cargo: "Analista - Tecnologia da Informação e Ciência de Dados",
-      banca: "A confirmar",
+      banca: "FGV",
       protocolo: "260001273889",
       prioridade: "Alta",
       status: "Inscrição confirmada",
+      dataProva: "2027-01-31",
       janelaProva: "31/01/2027",
       disciplinas: [
         "Direito Administrativo",
@@ -88,7 +89,6 @@
       atribuicoes: [],
       detalhamentoDisciplinas: {}
     },
-
     {
       id: "ms-fns-2026",
       nome: "FNS / Ministério da Saúde",
@@ -98,7 +98,8 @@
       protocolo: "3980046744",
       prioridade: "Alta",
       status: "Inscrição confirmada",
-      janelaProva: "",
+      dataProva: "2027-01-17",
+      janelaProva: "17/01/2027",
       disciplinas: [
         "Língua Portuguesa",
         "Raciocínio Lógico",
@@ -118,8 +119,7 @@
   CONCURSOS_ALVO.forEach((concurso) => {
     if (!concurso.id || ids.has(concurso.id)) {
       throw new Error(
-        "Identificador de concurso ausente ou duplicado: " +
-        concurso.id
+        "Identificador de concurso ausente ou duplicado: " + concurso.id
       );
     }
 
@@ -131,5 +131,4 @@
 
   // Nome esperado pelo app.js.
   window.ConcursosIniciais = CONCURSOS_ALVO;
-
 })();
