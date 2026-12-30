@@ -5,14 +5,11 @@
    - Diferencia abas da CETESB pelo cargo
    - Paleta pastel sem azul/lavanda
    - Origem de outras provas (DATAPREV / Avalia) isolada
-   - Histórico fiel ao total real (legado apenas quando sem respostas)
-   - Grade própria por concurso (sem misturar editais)
-   - Sem fallback automático de escopo
+   - Histórico fiel ao total real
    - Contagem regressiva de prova e alerta de mesma data
-   - Indicador de tempo estudado atualizado em tempo real
-   - Grade CETESB Técnico Administrativo alinhada ao Anexo III do Edital 02/2026
+   - Indicador de tempo estudado em tempo real
+   - Flashcards interativos (clicar para virar frente/verso)
    - Integração de MATERIAIS_FNS_CARGO_402 em dados.materiais
-   - Classes visuais alinhadas ao components.css
 ========================================================= */
 
 (() => {
@@ -75,232 +72,128 @@
       nome: "Língua Portuguesa",
       bloco: "Conhecimentos básicos · 10 questões · peso 1",
       questoesEdital: 10,
-      resumo: "Interpretação, gramática, relações de sentido e reescrita de estruturas. Conteúdo organizado conforme o Anexo III do Edital nº 02/2026.",
+      resumo: "Interpretação, gramática, relações de sentido e reescrita de estruturas.",
       topicos: [
-        "Ortografia e acentuação",
-        "Emprego do sinal indicativo de crase",
-        "Compreensão e interpretação de textos de gêneros variados",
-        "Relação do texto com seu contexto histórico",
-        "Denotação e conotação",
-        "Discurso direto, discurso indireto e discurso indireto livre",
-        "Intertextualidade",
-        "Figuras de linguagem",
-        "Morfossintaxe",
-        "Elementos estruturais e processos de formação de palavras",
-        "Sinonímia e antonímia",
-        "Pontuação",
-        "Pronomes",
-        "Concordância nominal e concordância verbal",
-        "Flexão nominal e flexão verbal",
-        "Vozes do verbo",
-        "Correlação de tempos e modos verbais",
-        "Regência nominal e regência verbal",
-        "Coordenação e subordinação",
-        "Conectivos",
-        "Redação: reconhecimento de frases corretas e incorretas; organização e reorganização de orações e períodos; equivalência e transformação de estruturas"
+        "Ortografia, acentuação e crase",
+        "Compreensão e interpretação de textos",
+        "Morfossintaxe, concordância e regência",
+        "Pontuação, conectivos e reescrita"
       ]
     },
     {
       nome: "Matemática e Raciocínio Lógico",
       bloco: "Conhecimentos básicos · 10 questões · peso 1",
       questoesEdital: 10,
-      resumo: "Resolução de situações-problema envolvendo operações, proporcionalidade, equações, medidas, tratamento da informação e raciocínio lógico.",
+      resumo: "Operações, proporcionalidade, equações, medidas e raciocínio lógico.",
       topicos: [
-        "Adição, subtração, multiplicação e divisão com números racionais nas formas fracionária e decimal",
-        "Potenciação e radiciação com números racionais",
-        "Mínimo múltiplo comum (MMC) e máximo divisor comum (MDC)",
-        "Porcentagem e juros",
-        "Razão e proporção",
-        "Regra de três simples e composta",
-        "Equações de primeiro e segundo grau",
-        "Sistema de equações do primeiro grau com duas incógnitas",
-        "Grandezas e medidas: comprimento, área, massa, tempo, temperatura e capacidade",
-        "Tratamento da informação: interpretação de tabelas e gráficos",
-        "Estruturas lógicas",
-        "Lógicas de argumentação",
-        "Diagramas lógicos",
-        "Sequências",
-        "Princípio da regressão ou reversão"
+        "Números racionais, porcentagem e juros",
+        "Razão, proporção e regra de três",
+        "Equações e interpretação de gráficos",
+        "Estruturas e diagramas lógicos"
       ]
     },
     {
       nome: "Informática",
       bloco: "Conhecimentos básicos · 5 questões · peso 1",
       questoesEdital: 5,
-      resumo: "Informática aplicada ao trabalho: Windows 11, Microsoft 365, ferramentas Google, internet, segurança, proteção de dados e inteligência artificial.",
+      resumo: "Windows 11, Microsoft 365, Google Workspace, segurança, LGPD e IA.",
       topicos: [
-        "Conceitos básicos de informática, hardware e software",
-        "Sistema operacional Microsoft Windows 11",
-        "Gerenciamento de arquivos e pastas",
-        "Microsoft Word 2024: criação, edição e formatação de documentos",
-        "Microsoft Excel 2024: planilhas, fórmulas e funções básicas, tabelas e gráficos",
-        "Microsoft PowerPoint 2024: criação, edição e formatação de apresentações",
-        "Navegadores: Google Chrome, Microsoft Edge e Mozilla Firefox",
-        "Correio eletrônico: Microsoft Outlook 2024",
-        "Armazenamento em nuvem: Microsoft OneDrive/Microsoft 365 e Google Drive/Google Workspace",
-        "Ferramentas de comunicação e compartilhamento: Microsoft Teams/Microsoft 365 e Google Meet/Google Workspace",
-        "Segurança da informação e proteção de dados",
-        "Senhas e autenticação",
-        "Phishing, vírus, malware e engenharia social",
-        "Backup e boas práticas de segurança no ambiente de trabalho",
-        "LGPD",
-        "Noções de inteligência artificial: ChatGPT, Microsoft Copilot e Google Gemini",
-        "Uso responsável de IA, privacidade, proteção de dados, verificação de informações e limitações das ferramentas"
+        "Windows 11, Word, Excel e PowerPoint",
+        "OneDrive, Google Drive, Teams e Meet",
+        "Segurança da informação e LGPD",
+        "Noções e uso responsável de IA"
       ]
     },
     {
       nome: "Noções de Administração Pública",
       bloco: "Conhecimentos básicos · 5 questões · peso 1",
       questoesEdital: 5,
-      resumo: "Organizações formais modernas, gestão pública e privada, princípios administrativos, desempenho e processos organizacionais.",
+      resumo: "Organizações modernas, gestão pública, princípios e processos.",
       topicos: [
-        "Características básicas das organizações formais modernas",
-        "Tipos de estrutura organizacional, natureza, finalidades e critérios de departamentalização",
-        "Evolução das Teorias das Organizações",
-        "Convergências e diferenças entre gestão pública e gestão privada",
-        "Princípios básicos da Administração Pública",
-        "Gestão de resultados na produção de serviços públicos",
-        "Comunicação na gestão pública e gestão de redes organizacionais",
-        "Gestão e avaliação de desempenho",
-        "Modelos de avaliação de desempenho",
-        "Processo organizacional: planejamento, direção, coordenação, comunicação, controle e avaliação",
-        "Gestão estratégica: planejamento estratégico, tático e operacional",
-        "Gestão de pessoas do quadro próprio e terceirizadas",
-        "Gestão por Processos",
-        "Gestão por Projetos",
-        "Gestão de contratos",
-        "Gestão da Qualidade: excelência nos serviços públicos",
-        "Motivação",
-        "Liderança",
-        "Tipos de decisão e processo decisório"
+        "Estruturas organizacionais e departamentalização",
+        "Princípios da Administração Pública e gestão de resultados",
+        "Gestão por processos, projetos e contratos",
+        "Desempenho, motivação e liderança"
       ]
     },
     {
       nome: "Noções de Direito Administrativo",
-      bloco: "Conhecimentos específicos · prova com 30 questões · peso 2",
+      bloco: "Conhecimentos específicos · peso 2",
       questoesEdital: null,
-      resumo: "Organização administrativa, atos administrativos, agentes públicos, regime jurídico-administrativo, princípios e poderes administrativos.",
+      resumo: "Organização administrativa, atos, agentes, princípios e poderes.",
       topicos: [
-        "Organização administrativa",
-        "Centralização, descentralização, concentração e desconcentração",
         "Administração direta e indireta",
-        "Autarquias e fundações",
-        "Empresas públicas e sociedades de economia mista",
-        "Ato administrativo: conceito e requisitos",
-        "Atributos, classificação e espécies dos atos administrativos",
-        "Agentes públicos: cargo, emprego e função pública",
-        "Acumulação de cargos, empregos e funções",
-        "Regime jurídico-administrativo",
-        "Conceitos e princípios expressos e implícitos da Administração Pública",
-        "Poderes administrativos"
+        "Ato administrativo: requisitos e atributos",
+        "Agentes públicos e poderes administrativos"
       ]
     },
     {
       nome: "Administração Geral",
-      bloco: "Conhecimentos específicos · prova com 30 questões · peso 2",
+      bloco: "Conhecimentos específicos · peso 2",
       questoesEdital: null,
-      resumo: "Teoria Geral da Administração, principais abordagens, contribuições, tipos de organizações e funções administrativas.",
+      resumo: "Teoria Geral da Administração e funções administrativas.",
       topicos: [
-        "Teoria Geral da Administração",
-        "Principais abordagens da Administração e suas contribuições",
-        "Tipos de organizações",
-        "Funções administrativas"
+        "Abordagens da Administração",
+        "Tipos de organizações e funções administrativas"
       ]
     },
     {
       nome: "Gestão Estratégica",
-      bloco: "Conhecimentos específicos · prova com 30 questões · peso 2",
+      bloco: "Conhecimentos específicos · peso 2",
       questoesEdital: null,
-      resumo: "Fundamentos do planejamento estratégico e abordagens de formulação da estratégia organizacional.",
+      resumo: "Planejamento estratégico e formulação da estratégia.",
       topicos: [
-        "Fundamentos de planejamento estratégico",
-        "Abordagens básicas para formulação da estratégia",
-        "Os 5 P's da estratégia",
-        "Escolas de planejamento estratégico"
+        "Fundamentos do planejamento estratégico",
+        "Abordagens e escolas da estratégia"
       ]
     },
     {
       nome: "Gestão de Pessoas",
-      bloco: "Conhecimentos específicos · prova com 30 questões · peso 2",
+      bloco: "Conhecimentos específicos · peso 2",
       questoesEdital: null,
-      resumo: "Conceitos, fases e sistemas de Gestão de Pessoas, qualidade de vida, recrutamento, seleção, capacitação e remuneração.",
+      resumo: "Sistemas de gestão de pessoas, recrutamento, capacitação e remuneração.",
       topicos: [
-        "Conceitos fundamentais na Gestão de Pessoas",
-        "Fases da Gestão de Pessoas",
-        "Qualidade de Vida no Trabalho",
-        "Sistemas de Gestão de Pessoas",
-        "Recrutamento e seleção",
-        "Treinamento e Capacitação: objetivos e processos",
-        "Gestão de cargos e salários",
-        "Política salarial e de benefícios"
+        "Recrutamento, seleção e treinamento",
+        "Cargos, salários e qualidade de vida no trabalho"
       ]
     },
     {
       nome: "Comportamento Organizacional",
-      bloco: "Conhecimentos específicos · prova com 30 questões · peso 2",
+      bloco: "Conhecimentos específicos · peso 2",
       questoesEdital: null,
-      resumo: "Comportamento individual e coletivo nas organizações, diversidade, atitudes, cultura, clima e tomada de decisão.",
+      resumo: "Cultura, clima, atitudes, diversidade e tomada de decisão.",
       topicos: [
-        "Conceitos e definições de Comportamento Organizacional",
-        "Desenvolvimento e modelos de Comportamento Organizacional",
-        "Diversidade",
-        "Atitudes e satisfação",
-        "Emoções e sentimentos",
-        "Personalidade e valores",
-        "Percepção e tomada de decisão",
-        "Cultura Organizacional: principais definições e conceitos",
-        "Elementos da cultura organizacional",
-        "Clima Organizacional"
+        "Cultura e clima organizacional",
+        "Percepção, valores e tomada de decisão"
       ]
     },
     {
       nome: "Administração de Materiais e Logística",
-      bloco: "Conhecimentos específicos · prova com 30 questões · peso 2",
+      bloco: "Conhecimentos específicos · peso 2",
       questoesEdital: null,
-      resumo: "Dimensionamento e controle de estoques, almoxarifado, compras, fornecedores, negociação e transportes.",
+      resumo: "Estoques, almoxarifado, compras, fornecedores e transportes.",
       topicos: [
-        "Principais conceitos e definições de Administração de Materiais e Logística",
-        "Dimensionamento e controle de estoques",
-        "Políticas de estoque e tipos de estoque",
-        "Métodos de análise de estoques",
-        "Custos de estoque e níveis de estoque",
-        "Tempo de pedido e estoque mínimo",
-        "Classificações de estoque",
-        "Curva ABC e definições de prioridade",
-        "Sistemas de Informação para controle de estoques",
-        "Operações de almoxarifado",
-        "Localização de SKU",
-        "Classificação e codificação de SKU",
-        "Inventário",
-        "Acondicionamento e manuseio de SKU",
-        "Administração de compras: funções e objetivos",
-        "Processo de aquisição de materiais",
-        "Seleção de fornecedores",
-        "Condições de compra e negociação",
-        "Noções básicas de gestão de transportes"
+        "Controle de estoques e Curva ABC",
+        "Operações de almoxarifado e inventário",
+        "Compras, fornecedores e transportes"
       ]
     },
     {
       nome: "Gestão e Fiscalização de Contratos",
-      bloco: "Conhecimentos específicos · prova com 30 questões · peso 2",
+      bloco: "Conhecimentos específicos · peso 2",
       questoesEdital: null,
-      resumo: "Gestão e fiscalização de contratos e legislação aplicável às empresas estatais, conforme os artigos 28 a 90 da Lei nº 13.303/2016 e alterações.",
+      resumo: "Fiscalização de contratos e Lei das Estatais (Lei nº 13.303/2016).",
       topicos: [
         "Gestão e fiscalização de contratos",
-        "Lei nº 13.303/2016: artigos 28 a 90 e alterações",
-        "Estatuto jurídico da empresa pública",
-        "Estatuto jurídico da sociedade de economia mista",
-        "Estatuto jurídico das subsidiárias"
+        "Lei nº 13.303/2016 (arts. 28 a 90)"
       ]
     },
     {
       nome: "Ética no Serviço Público",
-      bloco: "Conhecimentos específicos · prova com 30 questões · peso 2",
+      bloco: "Conhecimentos específicos · peso 2",
       questoesEdital: null,
-      resumo: "Estudo de ética no serviço público conforme o tópico expresso no conteúdo programático do edital.",
-      topicos: [
-        "Ética no serviço público"
-      ]
+      resumo: "Princípios éticos aplicados ao serviço público.",
+      topicos: ["Ética no serviço público"]
     }
   ];
 
@@ -995,10 +888,19 @@
       const cards = dados.flashcards.filter(f => !f.concurso || f.concurso === concurso.id);
       return `
         <section class="cards-stack">
-          <article class="card">
-            <h3>Flashcards (${cards.length})</h3>
-            ${cards.length ? `<ul>${cards.map(f => `<li><strong>${esc(f.frente || f.pergunta || "")}</strong> — ${esc(f.verso || f.resposta || "")}</li>`).join("")}</ul>` : `<p>Nenhum flashcard cadastrado para este concurso ainda.</p>`}
-          </article>
+          <div class="bloco-titulo">Flashcards (${cards.length})</div>
+          ${cards.length
+            ? `<div class="flashcards-grid">
+                ${cards.map((f, idx) => `
+                  <button type="button" class="flashcard-item" data-flashcard-toggle aria-pressed="false">
+                    <span class="flashcard-topo">Card ${idx + 1} · Clique para virar</span>
+                    <span class="flashcard-face flashcard-frente">${esc(f.frente || f.pergunta || "")}</span>
+                    <span class="flashcard-face flashcard-verso" hidden>${esc(f.verso || f.resposta || "")}</span>
+                  </button>
+                `).join("")}
+              </div>`
+            : `<article class="card empty-state"><p>Nenhum flashcard cadastrado para este concurso ainda.</p></article>`
+          }
         </section>
       `;
     }
@@ -1212,6 +1114,19 @@
         dados.escopoQuestoes = btnEscopo.dataset.escopo;
         salvarDados();
         renderConteudoConcurso();
+        return;
+      }
+
+      const btnCard = evento.target.closest("[data-flashcard-toggle]");
+      if (btnCard) {
+        const frente = btnCard.querySelector(".flashcard-frente");
+        const verso = btnCard.querySelector(".flashcard-verso");
+        const virado = btnCard.classList.toggle("virado");
+        btnCard.setAttribute("aria-pressed", String(virado));
+        if (frente && verso) {
+          frente.hidden = virado;
+          verso.hidden = !virado;
+        }
         return;
       }
 
