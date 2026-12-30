@@ -318,3 +318,54 @@
   text-align: center;
   font-size: 13px;
 }
+/* Flashcards interativos */
+
+.flashcards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.flashcard-item {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  min-height: 140px;
+  padding: 16px 18px;
+  border: 1px solid #dfd3c3;
+  border-radius: 14px;
+  background: #fef7e0;
+  color: var(--text);
+  text-align: left;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+.flashcard-item:hover {
+  transform: translateY(-2px);
+  border-color: #c9be9e;
+}
+
+.flashcard-item.virado {
+  background: var(--ok-bg);
+  border-color: var(--ok-border);
+}
+
+.flashcard-topo {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.flashcard-face {
+  display: block;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.flashcard-frente {
+  font-weight: 700;
+}
