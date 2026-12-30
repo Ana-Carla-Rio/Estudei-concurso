@@ -10,6 +10,7 @@
    - Indicador de tempo estudado em tempo real
    - Aba dedicada para Aulas
    - Flashcards interativos (clicar para virar frente/verso)
+   - Cronograma em grade com progresso por disciplina
    - Integração de MATERIAIS_FNS_CARGO_402 em dados.materiais
 ========================================================= */
 
@@ -916,14 +917,86 @@
     }
 
     const atividades = dados.atividades.filter(a => !a.concurso || a.concurso === concurso.id);
-    const disciplinasResumo = todasDisciplinas.slice(0, 6).map(d => `<li>${esc(d.nome)} (${d.vinculadas.length} questões)</li>`).join("");
+    const diasRestantes = calcularDiasRestantes(concurso?.dataProva);
+    const textoDias =
+      diasRestantes === null
+        ? concurso?.janelaProva || "A definir"
+        : diasRestantes > 1
+          ? `Faltam ${diasRestantes} dias`
+          : diasRestantes === 1
+            ? "É amanhã"
+            : diasRestantes === 0
+              ? "É hoje!"
+              : `Encerrada há ${Math.abs(diasRestantes)} dias`;
+
+    const conflitos = obterConflitosMesmaData(concurso, dados.concursos);
+    const avisoConflito = conflitos.length
+      ? `<span class="badge-origem complementar">Mesma data: ${conflitos.map(c => esc(rotuloAbaConcurso(c, dados.concursos))).join(", ")}</span>`
+      : "";
+
+    const totalQuestoesVinc = todasDisciplinas.reduce((acc, d) => acc + d.vinculadas.length, 0);
+
+    const cardsDisciplinas = todasDisciplinas
+      .map(d => {
+        const respondidasDisc = d.vinculadas.filter(q => Boolean(dados.respostas[String(q.id)])).length;
+        const pct = d.vinculadas.length > 0 ? Math.round((respondidasDisc / d.vinculadas.length) * 100) : 0;
+        const qtdMateriais = normalizarArray(d.materiais).length;
+        return `
+          <div class="cronograma-disc-card">
+            <div class="cronograma-disc-topo">
+              <strong>${esc(d.nome)}</strong>
+              <span class="badge">${d.vinculadas.length} questões</span>
+            </div>
+            <p class="concurso-meta">${qtdMateriais} aula(s)/material(is) · ${respondidasDisc} respondida(s)</p>
+            <div class="cronograma-barra">
+              <div class="cronograma-barra-fill" style="width: ${pct}%;"></div>
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+
+    const atividadesHtml = atividades.length
+      ? `<div class="cronograma-atividades">
+          ${atividades
+            .map(
+              a => `
+              <div class="cronograma-atv-item">
+                <strong>${esc(a.titulo || a.disciplina || "Atividade")}</strong>
+                ${a.data ? `<span class="badge">${esc(a.data)}</span>` : ""}
+              </div>`
+            )
+            .join("")}
+        </div>`
+      : "";
+
     return `
-      <section class="cards-stack">
+      <section class="cronograma-wrap">
+        <div class="cronograma-resumo-grid">
+          <article class="card cronograma-stat">
+            <span class="cronograma-label">Data da prova</span>
+            <strong class="cronograma-valor">${esc(concurso.janelaProva || concurso.dataProva || "A definir")}</strong>
+            <span class="cronograma-sub">${esc(textoDias)}</span>
+            ${avisoConflito}
+          </article>
+          <article class="card cronograma-stat">
+            <span class="cronograma-label">Tempo acumulado</span>
+            <strong class="cronograma-valor">${esc(formatarDuracao(dados.historico?.segundosEstudados))}</strong>
+            <span class="cronograma-sub">Contagem ativa na sessão</span>
+          </article>
+          <article class="card cronograma-stat">
+            <span class="cronograma-label">Disciplinas / Questões</span>
+            <strong class="cronograma-valor">${todasDisciplinas.length} matérias</strong>
+            <span class="cronograma-sub">${totalQuestoesVinc} questões do edital</span>
+          </article>
+        </div>
+
         <article class="card">
-          <h3>Cronograma e foco</h3>
-          <p class="concurso-meta">Tempo acumulado: ${esc(formatarDuracao(dados.historico?.segundosEstudados))}</p>
-          ${atividades.length ? `<ul>${atividades.map(a => `<li><strong>${esc(a.titulo || a.disciplina || "Atividade")}</strong>${a.data ? ` · ${esc(a.data)}` : ""}</li>`).join("")}</ul>` : `<ul>${disciplinasResumo}</ul>`}
+          <h3 class="bloco-titulo">Plano por disciplina</h3>
+          <div class="cronograma-grid">${cardsDisciplinas}</div>
         </article>
+
+        ${atividades.length ? `<article class="card"><h3 class="bloco-titulo">Atividades agendadas</h3>${atividadesHtml}</article>` : ""}
       </section>
     `;
   }
