@@ -9,6 +9,7 @@
    - Contagem regressiva de prova e alerta de mesma data
    - Indicador de tempo estudado em tempo real
    - Aba dedicada para Aulas em grade (plataforma de cursos)
+   - Na aba Aulas do FNS/SUS, exibe direto Legislação do SUS (Aulas 01 a 05)
    - Leitura individual de aula com botão voltar
    - Flashcards interativos (clicar para virar frente/verso)
    - Cronograma em grade com progresso por disciplina
@@ -1137,6 +1138,10 @@
       disciplinasFiltradas.find(d => d.chave === dados.disciplinaAtiva) || disciplinasFiltradas[0];
     dados.disciplinaAtiva = disciplinaAtivaObj.chave;
 
+    // Na aba Aulas, se o concurso tiver Legislação do SUS, abre sempre direto nela (Aulas 01 a 05)
+    const discAulasPadrao =
+      todasDisciplinas.find(d => d.chave === "legislacao_sus") || disciplinaAtivaObj;
+
     const qtdVinc = disciplinaAtivaObj.vinculadas.length;
     const qtdGeral = disciplinaAtivaObj.gerais.length;
     const qtdOutras = disciplinaAtivaObj.externas.length;
@@ -1192,7 +1197,7 @@
         ? `
           <section class="disciplina-conteudo">
             <div class="bloco-materiais">
-              ${renderAulasCurso(disciplinaAtivaObj)}
+              ${renderAulasCurso(discAulasPadrao)}
             </div>
           </section>
         `
