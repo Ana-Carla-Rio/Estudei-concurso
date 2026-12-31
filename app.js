@@ -8,7 +8,8 @@
    - Histórico fiel ao total real
    - Contagem regressiva de prova e alerta de mesma data
    - Indicador de tempo estudado em tempo real
-   - Aba dedicada para Aulas
+   - Aba dedicada para Aulas em grade (plataforma de cursos)
+   - Leitura individual de aula com botão voltar
    - Flashcards interativos (clicar para virar frente/verso)
    - Cronograma em grade com progresso por disciplina
    - Integração de MATERIAIS_FNS_CARGO_402 em dados.materiais
@@ -34,6 +35,14 @@
     "#ffe8d6",
     "#f5e6b8",
     "#dff3e4"
+  ];
+
+  const PALETA_AULAS_PASTEL = [
+    "#dff3e4", // verde pastel
+    "#dceeff", // azul bebê pastel
+    "#fce4ec", // rosa bebê pastel
+    "#ffe8d6", // laranja pastel
+    "#f5e6b8"  // amarelo queimado pastel
   ];
 
   const ALIASES_DISCIPLINA = {
@@ -258,6 +267,7 @@
     historicoLegado: { questoes: 0, acertos: 0 },
     concursoAtivo: "",
     disciplinaAtiva: "",
+    aulaAtiva: "",
     secaoAtiva: "hub",
     escopoQuestoes: "vinculadas",
     busca: ""
@@ -574,6 +584,7 @@
       },
       concursoAtivo: String(base.concursoAtivo || ""),
       disciplinaAtiva: String(base.disciplinaAtiva || ""),
+      aulaAtiva: String(base.aulaAtiva || ""),
       secaoAtiva: secaoValida,
       escopoQuestoes: escopoValido,
       busca: String(base.busca || "")
@@ -805,6 +816,91 @@
         `;
       })
       .join("");
+  }
+
+  function separarTituloAula(tituloBruto, idx) {
+    const texto = String(tituloBruto || `Aula ${idx + 1}`).trim();
+    const match = texto.match(/^(Aula\s*\d+)\s*[—–-]\s*(.+)$/i);
+    if (!match) {
+      return {
+        selo: `Aula ${String(idx + 1).padStart(2, "0")}`,
+        titulo: texto
+      };
+    }
+    const numero = match[1].replace(/\s+/g, " ");
+    const partes = match[2].split(":").map(p => p.trim()).filter(Boolean);
+    return {
+      selo: numero,
+      titulo: partes[0] || match[2],
+      subtituloExtra: partes.slice(1).join(": ")
+    };
+  }
+
+  function renderAulasCurso(disciplinaObj) {
+    const lista = normalizarArray(disciplinaObj.materiais);
+    if (!lista.length) {
+      return `<article class="card empty-state"><p>Nenhuma aula cadastrada para ${esc(disciplinaObj.nome)} ainda.</p></article>`;
+    }
+
+    if (dados.aulaAtiva) {
+      const idxSel = lista.findIndex((item, i) => String(item.id || `aula-${i}`) === String(dados.aulaAtiva));
+      if (idxSel >= 0) {
+        const item = lista[idxSel];
+        const exemplos = normalizarArray(item.exemplos);
+        const exercicios = normalizarArray(
+          item.exerciciosComentados ?? item.exercicosComentados ?? item.exercicios
+        );
+        const pontos = normalizarArray(item.pontos);
+        const cor = PALETA_AULAS_PASTEL[idxSel % PALETA_AULAS_PASTEL.length];
+
+        return `
+          <div class="aula-leitura-wrap">
+            <button type="button" class="btn-voltar-aulas" data-voltar-aulas>← Voltar para ${esc(disciplinaObj.nome)}</button>
+            <article class="card material-card aula-leitura-card" style="border-top: 5px solid ${cor};">
+              <h3>${esc(item.titulo || `Aula ${idxSel + 1}`)}</h3>
+              ${item.resumo ? `<p class="material-resumo">${esc(item.resumo)}</p>` : ""}
+              ${item.conteudo ? `<div class="material-conteudo">${esc(item.conteudo)}</div>` : ""}
+              ${exemplos.length ? `<section class="material-sub bloco-exemplos"><strong>Exemplos práticos</strong>${renderListaDetalhada(exemplos)}</section>` : ""}
+              ${exercicios.length ? `<section class="material-sub bloco-exercicios"><strong>Exercícios comentados</strong>${renderListaDetalhada(exercicios)}</section>` : ""}
+              ${pontos.length ? `<section class="material-sub bloco-pontos"><strong>Pontos para revisar</strong>${renderListaDetalhada(pontos)}</section>` : ""}
+            </article>
+          </div>
+        `;
+      }
+    }
+
+    const cardsHtml = lista
+      .map((item, idx) => {
+        const idAula = String(item.id || `aula-${idx}`);
+        const cor = PALETA_AULAS_PASTEL[idx % PALETA_AULAS_PASTEL.length];
+        const info = separarTituloAula(item.titulo, idx);
+        const subtitulo = info.subtituloExtra || item.resumo || "Abrir conteúdo completo";
+
+        return `
+          <button
+            type="button"
+            class="aula-card"
+            data-aula-id="${esc(idAula)}"
+            style="--aula-pastel: ${cor}; background-color: ${cor};"
+          >
+            <div>
+              <span class="aula-card-num">${esc(info.selo)}</span>
+              <span class="aula-card-titulo">${esc(info.titulo)}</span>
+              <span class="aula-card-sub">${esc(subtitulo)}</span>
+            </div>
+            <span class="aula-card-acao">Ver aula →</span>
+          </button>
+        `;
+      })
+      .join("");
+
+    return `
+      <div class="aulas-topo">
+        <h3 class="bloco-titulo" style="margin-bottom:0;">${esc(disciplinaObj.nome)}</h3>
+        <span class="badge">${lista.length} ${lista.length === 1 ? "aula" : "aulas"}</span>
+      </div>
+      <div class="aulas-grid">${cardsHtml}</div>
+    `;
   }
 
   function obterMetaOrigemQuestao(questao) {
@@ -1096,8 +1192,7 @@
         ? `
           <section class="disciplina-conteudo">
             <div class="bloco-materiais">
-              <h3 class="bloco-titulo">Aulas — ${esc(disciplinaAtivaObj.nome)}</h3>
-              <div class="cards-stack">${renderMateriais(disciplinaAtivaObj, concurso)}</div>
+              ${renderAulasCurso(disciplinaAtivaObj)}
             </div>
           </section>
         `
@@ -1178,6 +1273,7 @@
       if (!btn) return;
       dados.concursoAtivo = btn.dataset.concursoId;
       dados.disciplinaAtiva = "";
+      dados.aulaAtiva = "";
       salvarDados();
       renderAbasConcursos();
       renderConteudoConcurso();
@@ -1188,6 +1284,7 @@
       const tabDisc = evento.target.closest("[data-disciplina-chave]");
       if (tabDisc) {
         dados.disciplinaAtiva = tabDisc.dataset.disciplinaChave;
+        dados.aulaAtiva = "";
         if (dados.secaoAtiva !== "aulas") dados.secaoAtiva = "hub";
         salvarDados();
         renderConteudoConcurso();
@@ -1197,6 +1294,23 @@
       const btnSecao = evento.target.closest("[data-secao]");
       if (btnSecao) {
         dados.secaoAtiva = btnSecao.dataset.secao;
+        dados.aulaAtiva = "";
+        salvarDados();
+        renderConteudoConcurso();
+        return;
+      }
+
+      const btnAula = evento.target.closest("[data-aula-id]");
+      if (btnAula) {
+        dados.aulaAtiva = btnAula.dataset.aulaId;
+        salvarDados();
+        renderConteudoConcurso();
+        return;
+      }
+
+      const btnVoltar = evento.target.closest("[data-voltar-aulas]");
+      if (btnVoltar) {
+        dados.aulaAtiva = "";
         salvarDados();
         renderConteudoConcurso();
         return;
@@ -1246,6 +1360,7 @@
 
     $("buscaGlobal")?.addEventListener("input", evento => {
       dados.busca = evento.target.value || "";
+      dados.aulaAtiva = "";
       renderConteudoConcurso();
     });
 
