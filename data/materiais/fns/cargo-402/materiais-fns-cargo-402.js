@@ -383,3 +383,177 @@ window.MATERIAIS_FNS_CARGO_402 = [
     ]
   }
 ];
+  {
+    id: "fns-402-sus-06",
+    concurso: "ms-fns-2026",
+    disciplina: "Legislação do SUS",
+    titulo: "Aula 06 — Constituição Federal (Arts. 196 a 200): Saúde como Direito",
+    resumo: "Base constitucional do SUS: dever do Estado, relevância pública, diretrizes do art. 198, financiamento constitucional e competências do art. 200.",
+    conteudo: "Na Constituição Federal de 1988, a saúde integra a Seguridade Social (junto com Previdência e Assistência Social). O art. 196 estabelece que a saúde é direito de todos e dever do Estado, garantido mediante políticas sociais e econômicas que visem à redução do risco de doença e de outros agravos e ao acesso universal e igualitário. O art. 197 define que as ações e serviços de saúde são de relevância pública. O art. 198 traz as diretrizes constitucionais: descentralização (direção única em cada esfera), atendimento integral (com prioridade para atividades preventivas, sem prejuízo dos serviços assistenciais) e participação da comunidade. O art. 199 trata da assistência à saúde livre à iniciativa privada (participação complementar no SUS, vedada a destinação de recursos públicos para auxílios ou subvenções às instituições privadas com fins lucrativos). O art. 200 lista competências do SUS, como vigilância sanitária e epidemiológica, saúde do trabalhador, ordenação da formação de recursos humanos e controle de sangue/hemoderivados.",
+    exemplos: [
+      {
+        titulo: "Recursos públicos e setor privado (art. 199, § 2º)",
+        resposta: "É vedada a destinação de recursos públicos para auxílios ou subvenções às instituições privadas com fins lucrativos."
+      },
+      {
+        titulo: "Atendimento integral (art. 198, II)",
+        resposta: "Prioridade para as atividades preventivas, sem prejuízo dos serviços assistenciais (curativos)."
+      }
+    ],
+    exerciciosComentados: [
+      {
+        pergunta: "Quais são os três ramos que compõem a Seguridade Social na CF/88?",
+        resposta: "Saúde, Previdência Social e Assistência Social."
+      },
+      {
+        pergunta: "Segundo o art. 199 da CF/88, a iniciativa privada pode participar do SUS?",
+        resposta: "Sim, de forma complementar, mediante contrato de direito público ou convênio, tendo preferência as entidades filantrópicas e as sem fins lucrativos."
+      }
+    ],
+    pontos: [
+      "Art. 196: direito de todos e dever do Estado; acesso universal e igualitário",
+      "Art. 197: ações e serviços de saúde são de relevância pública",
+      "Art. 198: descentralização, atendimento integral (prioridade preventiva) e participação da comunidade",
+      "Art. 199: vedada subvenção a privadas com fins lucrativos; preferência a filantrópicas e sem fins lucrativos",
+      "Art. 200: competências do SUS (vigilâncias, saúde do trabalhador, formação de RH, saneamento básico)"
+    ]
+  },
+  {
+    id: "fns-402-sus-07",
+    concurso: "ms-fns-2026",
+    disciplina: "Legislação do SUS",
+    titulo: "Aula 07 — Resolução CNS nº 453/2012: Funcionamento dos Conselhos de Saúde",
+    resumo: "Diretrizes para instituição, reformulação, reestruturação e funcionamento dos Conselhos de Saúde, com foco na paridade, composição e deliberações.",
+    conteudo: "A Resolução nº 453/2012 do Conselho Nacional de Saúde (CNS) detalha o funcionamento prático dos Conselhos de Saúde nas três esferas. O Conselho é órgão colegiado, deliberativo e permanente do SUS, integrante da estrutura organizacional do Ministério da Saúde, das Secretarias Estaduais/DF e das Secretarias Municipais. Sua composição deve respeitar a paridade: 50% de entidades e movimentos representativos de usuários; 25% de entidades representativas dos trabalhadores da área de saúde; e 25% de representação de governo e prestadores de serviços privados conveniados ou sem fins lucrativos. As reuniões plenárias são abertas ao público e devem ocorrer ordinariamente no mínimo uma vez por mês. As decisões do Conselho são expressas por meio de resoluções, homologadas pelo chefe do poder executivo (ou autoridade competente) em até 30 dias.",
+    exemplos: [
+      {
+        titulo: "Prazo de homologação",
+        resposta: "As resoluções aprovadas pelo Conselho de Saúde devem ser homologadas pelo gestor em até 30 dias. Se não houver homologação nem justificativa fundamentada, o Conselho pode buscar providências junto ao Ministério Público."
+      },
+      {
+        titulo: "Frequência das reuniões",
+        resposta: "Reuniões ordinárias mensais (abertas ao público) e extraordinárias quando convocadas."
+      }
+    ],
+    exerciciosComentados: [
+      {
+        pergunta: "Qual é a distribuição percentual obrigatória das vagas nos Conselhos de Saúde?",
+        resposta: "50% usuários, 25% trabalhadores da saúde e 25% gestores/prestadores de serviço."
+      },
+      {
+        pergunta: "Quem pode ser conselheiro representante dos usuários?",
+        resposta: "Representantes de entidades, associações e movimentos sociais; é vedada a indicação de gestores ou trabalhadores da saúde na cota de usuários para preservar a independência do controle social."
+      }
+    ],
+    pontos: [
+      "Órgão colegiado, deliberativo e permanente",
+      "Composição: 50% usuários | 25% trabalhadores | 25% gestores e prestadores",
+      "Reuniões plenárias abertas ao público, ordinariamente pelo menos 1 vez por mês",
+      "Atuação: formulação, controle e fiscalização da execução da política e do orçamento da saúde",
+      "Decisões formalizadas por resoluções, com prazo de até 30 dias para homologação"
+    ]
+  },
+  {
+    id: "fns-402-sus-08",
+    concurso: "ms-fns-2026",
+    disciplina: "Legislação do SUS",
+    titulo: "Aula 08 — Redes de Atenção à Saúde (RAS) e Atenção Primária (PNAB)",
+    resumo: "Organização dos serviços em rede coordenada pela Atenção Primária à Saúde (APS), atributo de longitudinalidade e papel da Estratégia Saúde da Família (ESF).",
+    conteudo: "As Redes de Atenção à Saúde (RAS) são arranjos organizativos de ações e serviços de saúde, de diferentes densidades tecnológicas, integrados por sistemas de apoio técnico, logístico e de gestão, para garantir a integralidade do cuidado. O centro de comunicação e coordenador do cuidado nas RAS é a Atenção Primária à Saúde (APS). Na Política Nacional de Atenção Básica (PNAB), a Estratégia Saúde da Família (ESF) é a estratégia prioritária para expansão e consolidação da APS, atuando com equipe multiprofissional em território adscrito. Os atributos essenciais da APS são: acesso de primeiro contato, longitudinalidade (acompanhamento ao longo do tempo), integralidade e coordenação do cuidado.",
+    exemplos: [
+      {
+        titulo: "Longitudinalidade na prática",
+        resposta: "É o acompanhamento contínuo do paciente e de sua família pela mesma equipe de saúde ao longo da vida, criando vínculo e melhorando o controle de doenças crônicas."
+      },
+      {
+        titulo: "Coordenação do cuidado",
+        resposta: "A UBS encaminha o paciente para um especialista ou exame de alta complexidade e acompanha o retorno (contrarreferência) para manter o tratamento integrado."
+      }
+    ],
+    exerciciosComentados: [
+      {
+        pergunta: "Qual é o ponto de atenção que atua como coordenador do cuidado e centro de comunicação das RAS?",
+        resposta: "A Atenção Primária à Saúde (APS)."
+      },
+      {
+        pergunta: "A RAS deve ser organizada de forma hierárquica rígida ou poliárquica?",
+        resposta: "Poliárquica: todos os pontos de atenção são igualmente importantes para a saúde das pessoas, diferenciando-se pelas distintas densidades tecnológicas."
+      }
+    ],
+    pontos: [
+      "RAS: arranjos organizativos integrados para garantir integralidade do cuidado",
+      "APS é o centro de comunicação e coordenador do cuidado",
+      "ESF é a estratégia prioritária da Atenção Básica",
+      "Atributos essenciais da APS: primeiro contato, longitudinalidade, integralidade e coordenação",
+      "Referência e contrarreferência garantem o fluxo contínuo entre UBS, ambulatório especializado e hospital"
+    ]
+  },
+  {
+    id: "fns-402-sus-09",
+    concurso: "ms-fns-2026",
+    disciplina: "Legislação do SUS",
+    titulo: "Aula 09 — Vigilância em Saúde: Epidemiológica, Sanitária e Ambiental",
+    resumo: "Conceitos e diferenças entre vigilância epidemiológica, vigilância sanitária, vigilância em saúde ambiental e vigilância em saúde do trabalhador.",
+    conteudo: "Na Lei nº 8.080/1990 (art. 6º), o SUS executa ações de vigilância sanitária, vigilância epidemiológica e saúde do trabalhador. A Vigilância Sanitária é o conjunto de ações capaz de eliminar, diminuir ou prevenir riscos à saúde e de intervir nos problemas sanitários decorrentes do meio ambiente, da produção e circulação de bens e da prestação de serviços de interesse da saúde (ex.: fiscalização de alimentos, medicamentos, cosméticos e hospitais). A Vigilância Epidemiológica é o conjunto de ações que proporcionam o conhecimento, a detecção ou prevenção de qualquer mudança nos fatores determinantes e condicionantes de saúde individual ou coletiva, com a finalidade de recomendar e adotar medidas de prevenção e controle das doenças ou agravos (ex.: notificação compulsória, investigação de surtos e vacinação). A Vigilância em Saúde Ambiental monitora fatores não biológicos e biológicos do meio ambiente que interferem na saúde humana (ex.: qualidade da água, ar e solo).",
+    exemplos: [
+      {
+        titulo: "Sanitária x Epidemiológica",
+        resposta: "Fiscalizar se um restaurante cumpre normas de higiene = Vigilância Sanitária. Investigar um surto de dengue ou sarampo em um bairro = Vigilância Epidemiológica."
+      },
+      {
+        titulo: "Saúde do trabalhador",
+        resposta: "Ações de promoção e proteção da saúde dos trabalhadores submetidos a riscos e agravos advindos das condições de trabalho."
+      }
+    ],
+    exerciciosComentados: [
+      {
+        pergunta: "Qual vigilância atua na fiscalização da produção, transporte e comercialização de medicamentos e alimentos?",
+        resposta: "Vigilância Sanitária."
+      },
+      {
+        pergunta: "A recomendação de medidas de controle após o aumento de casos de uma doença transmissível pertence a qual vigilância?",
+        resposta: "Vigilância Epidemiológica."
+      }
+    ],
+    pontos: [
+      "Vigilância Sanitária: bens, produtos, serviços e riscos sanitários (alimentos, remédios, estabelecimentos)",
+      "Vigilância Epidemiológica: doenças e agravos (notificação, investigação de surtos, prevenção e controle)",
+      "Vigilância Ambiental: qualidade da água, ar, solo e vetores",
+      "Saúde do Trabalhador: riscos e agravos relacionados às condições de trabalho"
+    ]
+  },
+  {
+    id: "fns-402-sus-10",
+    concurso: "ms-fns-2026",
+    disciplina: "Legislação do SUS",
+    titulo: "Aula 10 — Planejamento no SUS, Instrumentos de Gestão e Prestação de Contas",
+    resumo: "Ciclo de planejamento do SUS: Plano de Saúde (4 anos), Programação Anual de Saúde (PAS), Relatório Detalhado do Quadrimestre Anterior (RDQA) e RAG.",
+    conteudo: "O planejamento no SUS é ascendente e integrado, do nível local até o federal, ouvidos seus órgãos deliberativos (Conselhos de Saúde). Os principais instrumentos de gestão e prestação de contas são: (1) Plano de Saúde: instrumento central de planejamento com vigência de 4 anos (alinhado ao PPA), que define diretrizes, objetivos, metas e indicadores; (2) Programação Anual de Saúde (PAS): operacionaliza as intenções do Plano de Saúde ano a ano (alinhada à LDO/LOA); (3) Relatório Detalhado do Quadrimestre Anterior (RDQA): apresenta a cada 4 meses o andamento da execução orçamentária e física em audiência pública; e (4) Relatório Anual de Gestão (RAG): instrumento de prestação de contas anual que compara metas programadas e executadas, submetido à apreciação do Conselho de Saúde. Para o Cargo 402 no FNS, esses instrumentos são a base para validar a execução físico-financeira e a conformidade dos repasses.",
+    exemplos: [
+      {
+        titulo: "Periodicidade dos instrumentos",
+        resposta: "Plano de Saúde = 4 anos | PAS = anual | RDQA = quadrimestral (a cada 4 meses) | RAG = anual."
+      },
+      {
+        titulo: "Conexão com o FNS (Cargo 402)",
+        resposta: "A consistência entre o valor repassado, o executado na PAS e o demonstrado no RAG reduz riscos de glosa, devolução de recursos ou pendências em auditorias."
+      }
+    ],
+    exerciciosComentados: [
+      {
+        pergunta: "Qual instrumento de gestão do SUS tem vigência de 4 anos e define diretrizes, objetivos e metas?",
+        resposta: "O Plano de Saúde (municipal, estadual ou nacional)."
+      },
+      {
+        pergunta: "Com qual periodicidade o gestor deve apresentar o RDQA ao Conselho de Saúde e em audiência pública?",
+        resposta: "Quadrimestralmente (a cada 4 meses)."
+      }
+    ],
+    pontos: [
+      "Planejamento ascendente e integrado (do município à União)",
+      "Plano de Saúde: 4 anos (diretrizes, objetivos, metas e indicadores)",
+      "PAS (Programação Anual de Saúde): operacionaliza o Plano a cada ano",
+      "RDQA: acompanhamento quadrimestral (a cada 4 meses)",
+      "RAG (Relatório Anual de Gestão): prestação de contas anual submetida ao Conselho de Saúde"
+    ]
+  },
